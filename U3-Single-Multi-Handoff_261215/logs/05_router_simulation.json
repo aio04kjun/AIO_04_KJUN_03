@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp_utc": "2026-12-15T03:37:07.598324+00:00",
+    "request_id": "REQ-01",
+    "user_query": "팀원 12명이 쓸 건데 Pro 요금제로 가면 월 비용이 얼마나 되나요?",
+    "selected_worker": "sales_worker",
+    "confidence": 0.95,
+    "routing_reason": "요금제와 가격에 대한 문의이므로 sales_worker가 적합합니다.",
+    "fallback_triggered": false,
+    "worker_response": "[영업팀 응답] Pro 요금제는 월 9.9만 원입니다. 팀원 12명이 사용할 경우, 총 월 비용은 9.9만 원입니다. 추가 사용자에 대한 요금은 없으니, 팀원 수에 관계없이 동일한 요금이 적용됩니다."
+  },
+  {
+    "timestamp_utc": "2026-12-15T03:37:10.632153+00:00",
+    "request_id": "REQ-02",
+    "user_query": "아침부터 SSO 로그인할 때 E204 오류가 뜨면서 화면이 안 넘어갑니다.",
+    "selected_worker": "support_worker",
+    "confidence": 0.95,
+    "routing_reason": "사용자가 SSO 로그인 시 발생하는 E204 오류에 대해 문의하고 있으며, 이는 로그인 오류에 해당하므로 지원 부서로 분배하는 것이 적절합니다.",
+    "fallback_triggered": false,
+    "worker_response": "[기술지원팀 응답] 1. SSO 로그인 시 E204 오류가 발생하는 경우, 먼저 인터넷 연결 상태를 확인하세요.  \n2. 브라우저 캐시 및 쿠키를 삭제한 후 다시 시도해 보세요.  \n3. 문제가 지속되면, 시스템 관리자에게 문의하여 서버 상태를 점검하도록 요청하세요."
+  },
+  {
+    "timestamp_utc": "2026-12-15T03:37:14.277100+00:00",
+    "request_id": "REQ-03",
+    "user_query": "어제 카드가 두 번 결제됐어요. 주문번호 ORD-2026-1001 환불 부탁합니다.",
+    "selected_worker": "billing_worker",
+    "confidence": 0.95,
+    "routing_reason": "고객이 카드 중복 결제를 언급하며 환불 요청을 하고 있기 때문에 billing_worker가 적합하다.",
+    "fallback_triggered": false,
+    "worker_response": "[결제팀 응답] 주문번호 ORD-2026-1001을 확인한 후, 환불 요청을 처리하겠습니다. 환불 절차가 완료되면 영수증을 이메일로 발송해 드리겠습니다. 추가 문의사항이 있으시면 언제든지 연락해 주세요."
+  },
+  {
+    "timestamp_utc": "2026-12-15T03:37:17.388979+00:00",
+    "request_id": "REQ-04",
+    "user_query": "안녕하세요, 혹시 점심시간에 사무실 방문해도 되나요?",
+    "selected_worker": "general_worker",
+    "confidence": 0.9,
+    "routing_reason": "요청 내용이 사무실 방문에 관한 일반적인 문의로, 특정 부서에 해당하지 않음.",
+    "fallback_triggered": false,
+    "worker_response": "[일반안내 응답] 안녕하세요! 사무실 방문에 대한 문의 감사합니다. 점심시간에 방문하실 경우, 사무실의 운영 시간이나 규정에 따라 다를 수 있으니 구체적인 날짜와 시간을 알려주시면 더 정확한 안내를 드릴 수 있습니다."
+  }
+]
