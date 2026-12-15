@@ -1,0 +1,26 @@
+[
+  {
+    "turn": 1,
+    "user": "로그인할 때 E204 오류가 뜨는데 어떻게 해결하나요?",
+    "active_agent": "support_agent",
+    "handoff_summary": "로그인 오류 E204 발생",
+    "handoff_count": 1,
+    "assistant": "E204 오류는 SSO 토큰 만료로 인해 발생합니다. 해결 방법은 브라우저 쿠키를 삭제한 후, 사내 SSO 포털에서 다시 로그인하는 것입니다. 이렇게 시도해 보시고 문제가 계속되면 알려주세요."
+  },
+  {
+    "turn": 2,
+    "user": "쿠키를 지워도 계속 안 돼요. dev@example.com 으로 기술 티켓 좀 열어주세요.",
+    "active_agent": "support_agent",
+    "handoff_summary": "로그인 오류 E204 발생",
+    "handoff_count": 0,
+    "assistant": "쿠키 삭제 후에도 문제가 계속되어 기술 지원 티켓을 생성했습니다. 티켓 번호는 SUP-20261215-013201이며, dev@example.com으로 접수되었습니다. 빠른 해결을 위해 지원팀에서 연락드릴 것입니다."
+  },
+  {
+    "turn": 3,
+    "user": "그리고 팀원이 늘어서 Pro 요금제 가격도 같이 알고 싶어요.",
+    "active_agent": "sales_agent",
+    "handoff_summary": "Pro 요금제 가격 문의",
+    "handoff_count": 1,
+    "assistant": "Pro 요금제는 월 99,000원이며, 사용자 15명까지 이용할 수 있습니다. 멀티 에이전트 기능과 우선 지원도 포함되어 있습니다. 추가로 궁금한 점 있으시면 말씀해 주세요."
+  }
+]
