@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>만화로 배우는 AI 역할 분리 & 클래스 설계 (261216)</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --surface-soft: #f3f5fa;
+      --text: #1e2433;
+      --text-muted: #5a647a;
+      --border: #e4e8f2;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --code-bg: #161b26;
+      --code-text: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .brand-badge { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+
+    .view-toggle { display: inline-flex; background: var(--surface-soft); padding: 4px; border-radius: 999px; border: 1px solid var(--border); gap: 4px; }
+    .view-toggle button { border: none; background: transparent; color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .view-toggle button.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill { flex: 0 0 auto; text-decoration: none; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: var(--surface-soft); padding: 6px 12px; border-radius: 999px; transition: all 0.18s; }
+    .nav-pill:hover { color: var(--primary); background: var(--primary-soft); }
+    .nav-pill.active { background: var(--primary); color: #fff; }
+
+    .hero { max-width: 1120px; margin: 28px auto 12px; padding: 0 20px; }
+    .hero-card { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #7c3aed 100%); color: #fff; border-radius: 24px; padding: 34px 32px; box-shadow: 0 18px 40px rgba(37, 99, 235, 0.2); }
+    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.25; }
+    .hero-card p { margin: 0 0 20px; color: rgba(255, 255, 255, 0.92); max-width: 720px; font-size: 0.96rem; }
+    .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .roadmap-step { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 12px; padding: 11px 12px; color: #fff; text-decoration: none; display: block; transition: transform 0.15s, background 0.15s; }
+    .roadmap-step:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.25); }
+    .roadmap-step .num { font-size: 0.72rem; font-weight: 800; opacity: 0.85; display: block; }
+    .roadmap-step .label { font-size: 0.88rem; font-weight: 700; display: block; margin-top: 2px; }
+
+    main { max-width: 1120px; margin: 24px auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 32px; }
+    .chapter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; scroll-margin-top: 125px; }
+    .chapter.hidden-slide { display: none; }
+    .chapter-header { padding: 24px 28px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: linear-gradient(180deg, #fff 0%, #fafbff 100%); }
+    .chapter-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; color: var(--ch-color, var(--primary)); }
+    .chapter-kicker .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ch-color, var(--primary)); }
+    .chapter-header h2 { margin: 4px 0 0; font-size: clamp(1.25rem, 2.2vw, 1.55rem); }
+    .chapter-oneliner { margin: 4px 0 0; color: var(--text-muted); font-size: 0.94rem; }
+    .file-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; }
+
+    .chapter-body { padding: 26px 28px 30px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 900px) { .chapter-body { grid-template-columns: 1fr; padding: 20px; } .chapter-header { padding: 20px; } }
+
+    .comic-box { position: relative; background: #fff; border: 2px solid var(--border); border-radius: var(--radius-md); overflow: hidden; cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; }
+    .comic-box:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); }
+    .comic-box img { display: block; width: 100%; height: auto; }
+    .zoom-hint { position: absolute; right: 12px; bottom: 12px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; }
+
+    .info-stack { display: flex; flex-direction: column; gap: 18px; }
+    .block { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; }
+    .block-title { font-size: 0.88rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; gap: 7px; }
+    .flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flow-node { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 11px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-sm); }
+    .flow-node.highlight { border-color: var(--ch-color, var(--primary)); background: var(--ch-soft, var(--primary-soft)); color: var(--ch-color, var(--primary)); }
+    .flow-arrow { color: #94a3b8; font-weight: 900; }
+
+    .code-wrap { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); padding: 13px 15px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.55; margin: 0 0 10px; }
+    .code-wrap .kw { color: #c084fc; font-weight: 600; }
+    .code-wrap .fn { color: #60a5fa; }
+    .code-wrap .str { color: #86efac; }
+    .code-wrap .cm { color: #94a3b8; font-style: italic; }
+
+    .plain-note { background: #fff; border-left: 4px solid var(--ch-color, var(--primary)); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; }
+    .plain-note strong { color: var(--ch-color, var(--primary)); }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; }
+    .chat-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; }
+    .chat-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; margin-top: 2px; }
+    .chat-badge.user { background: #e0e7ff; color: #3730a3; }
+    .chat-badge.ai { background: #dcfce7; color: #166534; }
+    .chat-badge.sys { background: #fef3c7; color: #92400e; }
+
+    .usecase-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .usecase-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 8px; }
+
+    .slide-controls { display: none; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 18px; box-shadow: var(--shadow-sm); }
+    .slide-controls.visible { display: flex; }
+    .slide-btn { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-weight: 700; font-size: 0.88rem; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-family: inherit; }
+    .slide-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slide-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .cheatsheet { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 26px 28px; scroll-margin-top: 125px; }
+    .cheatsheet h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .cheatsheet p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.92rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-soft); font-weight: 800; }
+    .jump-link { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; text-decoration: none; }
+    .jump-link:hover { background: var(--primary); color: #fff; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 999; background: rgba(15, 23, 42, 0.88); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: min(92vw, 880px); max-height: 90vh; border-radius: 16px; }
+    .lightbox-close { position: fixed; top: 20px; right: 24px; background: rgba(255, 255, 255, 0.18); color: #fff; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 12px 20px 40px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <a class="brand" href="#top">
+          <span class="brand-badge">261216 복습</span>
+          <span>만화로 배우는 AI 역할 분리 & 클래스 설계</span>
+        </a>
+        <div class="view-toggle">
+          <button id="btnAll" class="active" type="button">📜 전체 한눈에 보기</button>
+          <button id="btnSlide" type="button">📖 한 차시씩 넘겨보기</button>
+        </div>
+      </div>
+      <nav class="nav-pills" id="navPills">
+        <a class="nav-pill active" href="#ch1">1차시 역할 분리</a>
+        <a class="nav-pill" href="#ch2">2차시 공통 설계도(ABC)</a>
+        <a class="nav-pill" href="#ch3">3차시 팩트체크 리서처</a>
+        <a class="nav-pill" href="#ch4">4차시 독자 맞춤 라이터</a>
+        <a class="nav-pill" href="#cheatsheet">🎯 활용 치트시트</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-card">
+      <h1>🎬 만화로 배우는 AI 역할 분리 & 클래스 설계 (1~4차시)</h1>
+      <p>
+        <strong>U3-Role-Class_261216</strong> 수업 복습 가이드입니다!
+        한 번에 모든 걸 시키던 프롬프트를 <strong>역할 명세서 → 공통 설계도 → 팩트체크 리서처 → 독자 맞춤 라이터</strong>로
+        체계화하는 과정을 4컷 웹툰과 쉬운 비유로 정리했습니다. (웹툰을 클릭하면 크게 볼 수 있어요!)
+      </p>
+      <div class="roadmap">
+        <a class="roadmap-step" href="#ch1" data-jump="0"><span class="num">01</span><span class="label">역할 분리 & 4대 요소</span></a>
+        <a class="roadmap-step" href="#ch2" data-jump="1"><span class="num">02</span><span class="label">붕어빵 틀(추상 클래스)</span></a>
+        <a class="roadmap-step" href="#ch3" data-jump="2"><span class="num">03</span><span class="label">지어내기 금지 리서처</span></a>
+        <a class="roadmap-step" href="#ch4" data-jump="3"><span class="num">04</span><span class="label">독자별 맞춤 라이터</span></a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="slide-controls" id="slideControls">
+      <button class="slide-btn" id="prevBtn" type="button">← 이전 차시</button>
+      <strong id="slideStatus">1 / 5 · 1차시 역할 분리</strong>
+      <button class="slide-btn" id="nextBtn" type="button">다음 차시 →</button>
+    </div>
+
+    <!-- 1차시 -->
+    <article class="chapter" id="ch1" style="--ch-color:#2563eb; --ch-soft:#eff6ff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>1차시 · Single Prompt vs Role Separation</span>
+          <h2>혼자 다 하면 헷갈려! 역할 분리와 4대 요소 (RoleSpec)</h2>
+          <p class="chapter-oneliner">조사와 글쓰기를 한 프롬프트에 섞으면 톤이 흔들립니다. 4대 요소로 역할을 나누세요!</p>
+        </div>
+        <span class="file-pill">01_single_vs_role_prompt.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_01.jpg', '1차시 4컷 웹툰')">
+          <img src="./images/comic_01.jpg" alt="1차시 역할 분리 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">주제 입력</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">리서처<br><small>사실만 3+3줄 조사</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">라이터<br><small>경영진 1분 보고서</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">최종 보고서</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">class</span> <span class="fn">RoleSpec</span>(BaseModel):
+    name: str              <span class="cm"># 역할: 누구의 관점으로 일하나?</span>
+    goal: str              <span class="cm"># 목표: 무엇을 끝내야 성공인가?</span>
+    constraints: list[str] <span class="cm"># 제약: 절대 하면 안 되는 행동</span>
+    output_format: str     <span class="cm"># 출력 형식: 다음 담당자가 바로 읽을 형태</span></pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> <code>RoleSpec</code>은 AI 직원에게 주는 <strong>명확한 업무 분장표</strong>입니다. 조사 담당에게는 "없는 통계 지어내지 마!", 작성 담당에게는 "조사 자료만 보고 5문장으로 써!"라고 분리해 지시 충돌을 없앱니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">주제</span><span>"국내 중소 제조기업의 AI 품질검사 도입 효과와 초기 주의점"</span></div>
+              <div class="chat-item"><span class="chat-badge sys">리서처</span><span>도입 효과 3줄 + 주의점 3줄만 건조한 팩트로 정리</span></div>
+              <div class="chat-item"><span class="chat-badge ai">라이터</span><span>조사 메모만 바탕으로 제목 1줄 + 경영진용 1단락 보고서 완성!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📑</span><span><strong>경영 보고서·기획서 작성 파이프라인</strong> (자료 조사와 글쓰기 분리)</span></div>
+              <div class="usecase-item"><span>📰</span><span><strong>뉴스레터·마케팅 콘텐츠 자동화</strong> (트렌드 수집 → 카피라이팅)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2차시 -->
+    <article class="chapter" id="ch2" style="--ch-color:#059669; --ch-soft:#ecfdf5;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>2차시 · BaseRoleAgent (ABC) & AgentResult</span>
+          <h2>붕어빵 틀로 AI 직원 찍어내기! (추상 클래스)</h2>
+          <p class="chapter-oneliner">공통 보안 규칙·실행·시간 측정은 부모 클래스에 모아두고, 자식 에이전트는 자기 입력만 구현합니다.</p>
+        </div>
+        <span class="file-pill">02_base_agent_abc.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_02.jpg', '2차시 4컷 웹툰')">
+          <img src="./images/comic_02.jpg" alt="2차시 추상 클래스 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node highlight">BaseRoleAgent<br><small>공통 설계도(ABC)</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">BriefResearchAgent<br><small>SummaryWriteAgent</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">run() 실행 + 시간 측정</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">AgentResult<br><small>통일된 보고 양식</small></span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">class</span> <span class="fn">BaseRoleAgent</span>(ABC):
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">build_user_prompt</span>(self, payload: dict) -> str: ...
+
+    <span class="kw">def</span> <span class="fn">run</span>(self, payload: dict) -> AgentResult:
+        <span class="cm"># 공통 실행 + elapsed_sec 측정 후 AgentResult로 통일 반환!</span></pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 매번 똑같은 보안 규칙과 실행 코드를 복붙하지 않도록 <strong>붕어빵 틀(<code>BaseRoleAgent</code>)</strong>을 만들었습니다. 새 직원을 뽑아도 <code>build_user_prompt</code> 한 개만 작성하면 똑같은 규격(<code>역할 | 내용 | 소요시간</code>)으로 보고합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">입력</span><span>주제: "사내 생성형 AI 보안 가이드라인 준수 수칙" / 대상: 전 직원</span></div>
+              <div class="chat-item"><span class="chat-badge sys">Researcher</span><span><code>[Researcher | 1.42초]</code> 핵심 수칙 3가지 번호 목록 출력</span></div>
+              <div class="chat-item"><span class="chat-badge ai">Writer</span><span><code>[Writer | 1.18초]</code> 4문장 이내 사내 공지 초안 완성!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🏗️</span><span><strong>사내 AI 에이전트 팀 표준화</strong> — 여러 부서용 AI를 일관된 구조로 확장할 때</span></div>
+              <div class="usecase-item"><span>⏱️</span><span><strong>응답 속도 모니터링</strong> — 어느 단계가 느린지 <code>elapsed_sec</code>로 바로 파악</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3차시 -->
+    <article class="chapter" id="ch3" style="--ch-color:#d97706; --ch-soft:#fffbeb;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>3차시 · ResearcherAgent & ResearchBrief</span>
+          <h2>지어내기 절대 금지! 팩트체크 전문 리서처</h2>
+          <p class="chapter-oneliner">참고 문서에 적힌 사실만 구조화해 뽑고, 문서에 없는 정보는 추측하지 않고 '추가 확인' 칸으로 분리합니다.</p>
+        </div>
+        <span class="file-pill">03_researcher_agent.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_03.jpg', '3차시 4컷 웹툰')">
+          <img src="./images/comic_03.jpg" alt="3차시 팩트체크 리서처 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">참고 문서 3건<br><small>untrusted_source_docs</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">ResearcherAgent<br><small>구조화 출력 강제</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">핵심사실 + 원문근거</span><span class="flow-arrow">+</span>
+              <span class="flow-node highlight">open_questions<br><small>없는 정보 분리!</small></span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">class</span> <span class="fn">ResearchBrief</span>(BaseModel):
+    key_findings: list[str]     <span class="cm"># 문서에서 확인된 핵심 사실</span>
+    evidence_quotes: list[str]  <span class="cm"># 원문에서 직접 뽑은 근거 문장</span>
+    open_questions: list[str]   <span class="cm"># 문서에 없어 추가 확인 필요한 항목!</span>
+    confidence: float           <span class="cm"># 자료 충분도 (0.0~1.0)</span></pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> AI가 모르는 걸 아는 척 지어내는 <strong>환각(거짓말) 방지 장치</strong>입니다. 문서에 없는 "2분기 예산 한도"를 물어봐도 절대 꾸며내지 않고 <code>open_questions</code> 칸에 솔직하게 적어 둡니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">질문</span><span>"자동화 파일럿 성과와 2분기 확대 확인 사항 (<strong>2분기 예산 한도 포함</strong>)"</span></div>
+              <div class="chat-item"><span class="chat-badge ai">핵심사실</span><span>응답 18분→4분 단축 / 분류 정확도 91.4% / 운영비 35% 절감</span></div>
+              <div class="chat-item"><span class="chat-badge sys">추가확인</span><span><code>open_questions</code>: "2분기 예산 한도는 제공된 문서에 없음 (추가 확인 필요)"</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📘</span><span><strong>사내 규정·매뉴얼 Q&A</strong> — 없는 규정을 절대 지어내면 안 되는 정확도 필수 업무</span></div>
+              <div class="usecase-item"><span>⚖️</span><span><strong>계약서·법률 문서·논문 팩트 요약</strong> — 원문 인용 근거와 미확인 항목을 동시에 확보</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4차시 -->
+    <article class="chapter" id="ch4" style="--ch-color:#9333ea; --ch-soft:#faf5ff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>4차시 · WriterAgent & TONE_GUIDE</span>
+          <h2>같은 자료, 독자에 따라 찰떡 변신! (맞춤형 라이터)</h2>
+          <p class="chapter-oneliner">리서처가 넘긴 조사 노트 1개로 경영진용 30초 요약과 실무자용 상세 운영안을 동시에 써냅니다.</p>
+        </div>
+        <span class="file-pill">04_writer_agent.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_04.jpg', '4차시 4컷 웹툰')">
+          <img src="./images/comic_04.jpg" alt="4차시 독자 맞춤 라이터 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">ResearchBrief<br><small>팩트 JSON 1개</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">WriterAgent<br><small>TONE_GUIDE 적용</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">👔 경영진용(30초 요약)</span><span class="flow-arrow">+</span>
+              <span class="flow-node">💻 실무자용(제약·체크)</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap">TONE_GUIDE = {
+    <span class="str">"executive"</span>: <span class="str">"경영진이 30초 안에 핵심 성과 잡게 결론부터 4~5문장"</span>,
+    <span class="str">"technical"</span>: <span class="str">"실무자가 운영 계획 짜게 제약 조건과 open_questions 빠짐없이"</span>,
+}</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 팩트 자료는 하나지만 <strong>읽는 사람에 맞춰 옷을 갈아입혀 주는 기술</strong>입니다. 경영진에게는 빠른 결론을, 실무자에게는 놓치면 안 될 확인 사항을 뽑아주고, 반영한 팩트 개수(<code>used_findings_count</code>)까지 검증합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge ai">EXECUTIVE</span><span>"파일럿 결과 응답 시간 78% 단축·운영비 35% 절감. 2분기 확대 전 예산 확정 필요."</span></div>
+              <div class="chat-item"><span class="chat-badge sys">TECHNICAL</span><span>"정확도 91.4% 달성. 단, 복합 환불 건 담당자 검수 필수 및 2분기 예산 상한 확인 필요."</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📢</span><span><strong>임원 보고서 + 실무 공유 문서 동시 생성</strong> — 같은 회의를 두 번 정리할 필요 없음</span></div>
+              <div class="usecase-item"><span>🎓</span><span><strong>고객용 친절 공지 + 내부 CS 매뉴얼</strong> 또는 초보자/전문가용 교육 자료 변환</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 치트시트 -->
+    <section class="cheatsheet" id="cheatsheet">
+      <h2>🎯 상황별 추천 치트시트 (오늘 배운 코드, 언제 쓸까?)</h2>
+      <p>필요한 상황을 클릭하면 해당 차시 웹툰과 설명으로 바로 이동합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>해결하고 싶은 문제</th><th>추천 차시</th><th>핵심 이유</th><th>바로가기</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>조사와 글쓰기가 섞여 결과물 톤이 흔들릴 때</td><td><strong>1차시</strong> · RoleSpec</td><td>역할·목표·제약·출력형식 4대 요소로 깔끔 분업</td><td><a class="jump-link" href="#ch1" data-jump="0">1차시 보기</a></td></tr>
+            <tr><td>여러 AI 직원을 일관된 규격·속도로 관리할 때</td><td><strong>2차시</strong> · BaseRoleAgent</td><td>공통 설계도 상속으로 재사용성 & 결과 통일</td><td><a class="jump-link" href="#ch2" data-jump="1">2차시 보기</a></td></tr>
+            <tr><td>거짓말(환각) 없이 원문 팩트만 정확히 뽑을 때</td><td><strong>3차시</strong> · ResearcherAgent</td><td>문서에 없는 내용은 open_questions로 안전 분리</td><td><a class="jump-link" href="#ch3" data-jump="2">3차시 보기</a></td></tr>
+            <tr><td>같은 팩트를 경영진·실무자·고객 맞춤으로 쓸 때</td><td><strong>4차시</strong> · WriterAgent</td><td>TONE_GUIDE로 독자별 초안 2종 이상 동시 생성</td><td><a class="jump-link" href="#ch4" data-jump="3">4차시 보기</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>U3-Role-Class_261216 · 비전공자를 위한 AI 카툰 복습 가이드 (오프라인 지원 HTML)</footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" type="button" aria-label="닫기">×</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const sections = ['ch1','ch2','ch3','ch4','cheatsheet'].map(id => document.getElementById(id));
+    const titles = ['1차시 역할 분리','2차시 공통 설계도(ABC)','3차시 팩트체크 리서처','4차시 독자 맞춤 라이터','🎯 활용 치트시트'];
+    const btnAll = document.getElementById('btnAll');
+    const btnSlide = document.getElementById('btnSlide');
+    const slideControls = document.getElementById('slideControls');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideStatus = document.getElementById('slideStatus');
+    const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+    let isSlideMode = false, currentIndex = 0;
+
+    function updateNavActive(idx) { navPills.forEach((p, i) => p.classList.toggle('active', i === idx)); }
+    function renderMode() {
+      btnAll.classList.toggle('active', !isSlideMode);
+      btnSlide.classList.toggle('active', isSlideMode);
+      slideControls.classList.toggle('visible', isSlideMode);
+      sections.forEach((sec, idx) => sec.classList.toggle('hidden-slide', isSlideMode && idx !== currentIndex));
+      if (isSlideMode) {
+        slideStatus.textContent = `${currentIndex + 1} / ${sections.length} · ${titles[currentIndex]}`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === sections.length - 1;
+        updateNavActive(currentIndex);
+      }
+    }
+    btnAll.addEventListener('click', () => { isSlideMode = false; renderMode(); });
+    btnSlide.addEventListener('click', () => { isSlideMode = true; renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); });
+    prevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderMode(); } });
+    nextBtn.addEventListener('click', () => { if (currentIndex < sections.length - 1) { currentIndex++; renderMode(); } });
+    navPills.forEach((pill, idx) => pill.addEventListener('click', (e) => {
+      currentIndex = idx; updateNavActive(idx);
+      if (isSlideMode) { e.preventDefault(); renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); }
+    }));
+    document.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', (e) => {
+      const idx = Number(el.getAttribute('data-jump')); currentIndex = idx; updateNavActive(idx);
+      if (isSlideMode) { e.preventDefault(); renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); }
+    }));
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox');
+      if (e.key === 'Escape' && lb.classList.contains('open')) { closeLightbox(); return; }
+      if (!isSlideMode) return;
+      if (e.key === 'ArrowRight' && currentIndex < sections.length - 1) { currentIndex++; renderMode(); }
+      else if (e.key === 'ArrowLeft' && currentIndex > 0) { currentIndex--; renderMode(); }
+    });
+    function openLightbox(src, alt) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxImg').alt = alt;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+  </script>
+</body>
+</html>

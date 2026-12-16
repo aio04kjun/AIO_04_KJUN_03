@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
-AudienceType = Literal["executive", "technical"]
+# AudienceType = Literal["executive", "technical"]
+AudienceType = Literal["executive", "technical", "customer"]
 
 
 class ResearchBrief(BaseModel):
@@ -40,6 +41,12 @@ class WriterAgent:
             "실무 담당자가 바로 운영 계획을 짤 수 있도록 제약 조건과 "
             "추가 확인 항목(open_questions)을 빼놓지 않고 정리한다."
         ),
+        "customer": (
+            "고객이 체감할 수 있는 서비스 개선을 먼저 설명하고, "
+            "조사 내용에 이용 방법이 있으면 따라 하기 쉽게 안내한다. "
+            "내부 운영비, 예산, 비용 절감률은 본문에 포함하지 않고 "
+            "친절하고 이해하기 쉬운 한국어로 쓴다."
+        ),
     }
 
     def __init__(self, llm: ChatOpenAI) -> None:
@@ -56,6 +63,7 @@ class WriterAgent:
             f"- 독자 맞춤 규칙: {self.TONE_GUIDE[audience]}\n"
             "- 반드시 전달된 ResearchBrief 내용만 쓰고, 없는 수치나 일정을 지어내지 마라.\n"
             "- 번역투('~를 통해', '~에 대해', '결론적으로')나 딱딱한 한자어 반복을 피하고 자연스러운 한국어로 써라."
+            "너는 대상 독자에 맞춰 비즈니스 문서와 서비스 안내문을 쓰는 전문 라이터다.\n"
         )
         feedback_block = f"\n[반영할 수정 지시]\n{revision_feedback}\n" if revision_feedback else ""
         user_prompt = (
@@ -97,7 +105,8 @@ def main() -> None:
     brief = load_brief_or_sample()
 
     saved_docs: list[dict[str, object]] = []
-    for audience in ("executive", "technical"):
+    for audience in ("executive", "technical", "customer"):
+    # for audience in ("executive", "technical"):
         draft = writer.write(brief=brief, audience=audience)
         print(f"\n=== [{audience.upper()} 초안] {draft.title} ===")
         print(draft.body)
@@ -108,7 +117,8 @@ def main() -> None:
     logs_dir.mkdir(parents=True, exist_ok=True)
     out_path = logs_dir / "04_draft_documents.json"
     out_path.write_text(json.dumps(saved_docs, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n초안 2종 저장 완료: {out_path}")
+    # print(f"\n초안 2종 저장 완료: {out_path}")
+    print(f"\n초안 {len(saved_docs)}종 저장 완료: {out_path}")
 
 
 if __name__ == "__main__":

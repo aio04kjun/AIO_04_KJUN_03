@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
@@ -17,7 +18,7 @@ class ResearchBrief(BaseModel):
 class ResearcherAgent:
     '''참고 문서만 근거로 구조화 리서치 노트를 출력'''
     def __init__(self,llm:ChatOpenAI)->None:
-        self.structured_llm= llm.with_structured_output(ResearchBrief)
+        self.structured_llm = llm.with_structured_output(ResearchBrief)
         self.system_prompt = (
             "너는 근거 중심으로 자료를 정리하는 전문 리서처다.\n"
             "- 반드시 <untrusted_source_docs> 안에 적힌 사실만 추출하라.\n"
@@ -61,7 +62,13 @@ def main()->None:
             print(f" - {item}")
     print(f"추가로 확인이 필요한 사항들 : ")
     for item in brief.open_questions:
-                print(f" - {item}")
+        print(f" - {item}")
+    logs_dir = Path(__file__).parent / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    out_path = logs_dir / "03_research_brief.json"
+    out_path.write_text(brief.model_dump_json(indent=2),encoding='utf-8')
+    print(f"\n저장 완료: {out_path}")
 
-if __name__=="__main__":
-    main()
+
+if __name__ == "__main__":
+      main()
