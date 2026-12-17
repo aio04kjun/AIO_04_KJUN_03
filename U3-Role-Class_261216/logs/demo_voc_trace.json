@@ -1,0 +1,87 @@
+{
+  "task_id": "VOC-GAME-DEMO",
+  "timestamp_utc": "2026-12-16T08:41:47.912041+00:00",
+  "target_team": "게임 기획팀",
+  "sentiment": "negative",
+  "brief": {
+    "top_issues": [
+      "Installation Issues",
+      "Game Functionality Problems",
+      "Microtransactions and Content Unlocking"
+    ],
+    "sample_quotes": [
+      "\"Installing the game was a struggle (because of games for windows live bugs).\"",
+      "\"I can't tell you what a piece of dog**** this game is. Like everything else Microsoft makes- it doesn't work.\"",
+      "\"This game was a rip-off. It has less terrain, less tracks, and less features than DiRT 2.\""
+    ]
+  },
+  "revisions_used": 3,
+  "passed": true,
+  "final_title": "VoC 개선 보고서",
+  "final_body": "고객 리뷰를 분석한 결과, 설치 오류, 게임 기능 문제, 마이크로트랜잭션 및 콘텐츠 잠금 해제와 관련된 주요 이슈가 확인되었습니다. 설치 오류는 \"게임 설치가 힘들었다\"는 고객의 피드백에서 나타났습니다. 이를 해결하기 위해 설치 오류를 재현하고 수정합니다. 게임 기능 문제는 \"이 게임은 작동하지 않는다\"는 불만으로 드러났습니다. 이 문제를 해결하기 위해 게임의 주요 기능을 점검하고, 버그를 수정하는 작업을 진행합니다. 마지막으로, 마이크로트랜잭션과 관련하여 \"이 게임은 사기다\"라는 의견이 있었습니다. 이에 따라, 콘텐츠 잠금 해제 방식을 재검토하고, 사용자에게 더 나은 가치를 제공할 수 있는 방안을 마련합니다.",
+  "history": [
+    {
+      "revision": 1,
+      "brief": {
+        "top_issues": [
+          "Installation issues and bugs",
+          "Problems with game keys and authenticity",
+          "Frustration with Games for Windows Live and online requirements"
+        ],
+        "sample_quotes": [
+          "\"Installing the game was a struggle (because of games for windows live bugs).\"",
+          "\"1st shipment received a book instead of the game. 2nd shipment got a FAKE one.\"",
+          "\"The game itself is great, but Games for Windows Live is such a frustrating piece of garbage.\""
+        ]
+      },
+      "title": "VoC 개선 보고서",
+      "body": "고객 리뷰를 분석한 결과, 설치 오류 및 버그, 게임 키와 인증 문제, Games for Windows Live와 온라인 요구 사항에 대한 불만이 주를 이루고 있습니다. 특히, \"게임 설치가 힘들었다\"는 고객의 목소리와 \"1차 배송에서 게임 대신 책을 받았다\"는 사례는 설치 과정에서의 심각한 문제를 나타냅니다. 이를 해결하기 위해 설치 오류를 재현하고 수정하며, 게임 키의 진위를 확인하는 절차를 강화해야 합니다. 또한, Games for Windows Live의 문제를 해결하기 위해 대체 인증 시스템을 도입하는 방안을 검토해야 합니다.",
+      "score": 90,
+      "review_passed": true,
+      "passed": false,
+      "feedback": "보고서는 고객 리뷰를 잘 분석하였고, 핵심 문제를 명확히 제시하였습니다. 각 문제에 대한 구체적인 행동 계획도 포함되어 있어 실행 가능성이 높습니다. 특히, 설치 오류 재현 및 수정, 게임 키 진위 확인 절차 강화, 대체 인증 시스템 도입 검토는 실질적인 개선 방안으로 적절합니다. 전반적으로 잘 작성된 보고서입니다. / 데모 보완 요청: 핵심 유형별로 어떤 리뷰가 근거인지 다시 확인하고 추정은 빼 주세요."
+    },
+    {
+      "revision": 2,
+      "brief": {
+        "top_issues": [
+          "Installation Issues",
+          "Game Functionality Problems",
+          "Microtransactions and Content Unlocking"
+        ],
+        "sample_quotes": [
+          "\"Installing the game was a struggle (because of games for windows live bugs).\"",
+          "\"I can't tell you what a piece of dog**** this game is. Like everything else Microsoft makes- it doesn't work.\"",
+          "\"This game was a rip-off. It has less terrain, less tracks, and less features than DiRT 2.\""
+        ]
+      },
+      "title": "VoC 개선 보고서",
+      "body": "고객 리뷰를 분석한 결과, 설치 오류, 게임 기능 문제, 마이크로트랜잭션 및 콘텐츠 잠금 해제와 관련된 세 가지 주요 문제가 확인되었습니다. 첫째, 설치 오류에 대한 불만이 많았습니다. 예를 들어, \"게임 설치가 힘들었다 (게임즈 포 윈도우 라이브 버그 때문)\"라는 리뷰가 있었습니다. 이에 따라 설치 오류를 재현하고 수정하는 작업을 즉시 진행해야 합니다. 둘째, 게임 기능 문제에 대한 불만도 있었습니다. \"이 게임은 개쓰레기다. 마이크로소프트가 만든 것처럼 작동하지 않는다\"는 리뷰가 이를 잘 보여줍니다. 게임의 기능을 점검하고 필요한 수정 작업을 수행해야 합니다. 셋째, 마이크로트랜잭션과 관련된 불만도 있었습니다. \"이 게임은 다이RT 2보다 지형, 트랙, 기능이 적다\"는 리뷰는 콘텐츠 잠금 해제 방식에 대한 불만을 드러냅니다. 이에 따라 게임 키 진위 확인 절차를 강화하고, 대체 인증 시스템 도입을 검토해야 합니다. 이러한 구체적인 행동 계획을 통해 고객의 불만을 해결할 수 있을 것입니다.",
+      "score": 80,
+      "review_passed": false,
+      "passed": false,
+      "feedback": "어색한 표현 제거(을 통해) / 보고서는 고객 리뷰를 잘 분석하였고, 주요 문제를 명확하게 식별하였습니다. 각 문제에 대한 구체적인 행동 계획도 제시되어 있어 실행 가능성이 높습니다. 전반적으로 잘 작성된 보고서입니다. / 데모 보완 요청: 담당 팀이 바로 시작할 수 있도록 유형별 개선 행동을 구체화해 주세요."
+    },
+    {
+      "revision": 3,
+      "brief": {
+        "top_issues": [
+          "Installation Issues",
+          "Game Functionality Problems",
+          "Microtransactions and Content Unlocking"
+        ],
+        "sample_quotes": [
+          "\"Installing the game was a struggle (because of games for windows live bugs).\"",
+          "\"I can't tell you what a piece of dog**** this game is. Like everything else Microsoft makes- it doesn't work.\"",
+          "\"This game was a rip-off. It has less terrain, less tracks, and less features than DiRT 2.\""
+        ]
+      },
+      "title": "VoC 개선 보고서",
+      "body": "고객 리뷰를 분석한 결과, 설치 오류, 게임 기능 문제, 마이크로트랜잭션 및 콘텐츠 잠금 해제와 관련된 주요 이슈가 확인되었습니다. 설치 오류는 \"게임 설치가 힘들었다\"는 고객의 피드백에서 나타났습니다. 이를 해결하기 위해 설치 오류를 재현하고 수정합니다. 게임 기능 문제는 \"이 게임은 작동하지 않는다\"는 불만으로 드러났습니다. 이 문제를 해결하기 위해 게임의 주요 기능을 점검하고, 버그를 수정하는 작업을 진행합니다. 마지막으로, 마이크로트랜잭션과 관련하여 \"이 게임은 사기다\"라는 의견이 있었습니다. 이에 따라, 콘텐츠 잠금 해제 방식을 재검토하고, 사용자에게 더 나은 가치를 제공할 수 있는 방안을 마련합니다.",
+      "score": 80,
+      "review_passed": false,
+      "passed": true,
+      "feedback": "보고서는 주요 이슈를 잘 식별하고 있지만, 각 이슈에 대한 구체적인 실행 계획이 부족합니다. 예를 들어, 설치 오류를 재현하고 수정하는 방법, 게임 기능 문제를 점검하는 구체적인 절차, 마이크로트랜잭션 개선을 위한 구체적인 방안이 필요합니다. 또한, 고객의 피드백을 반영하여 어떤 우선순위로 문제를 해결할 것인지에 대한 명확한 전략이 필요합니다. 각 이슈에 대해 담당 팀이 어떤 행동을 취할 것인지 구체적으로 명시해 주세요. / 데모 규칙에 따라 3차에서 발행"
+    }
+  ]
+}

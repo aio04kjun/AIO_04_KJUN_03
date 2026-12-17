@@ -1,0 +1,19 @@
+def main() -> None:
+    samples = load_shopping_samples(limit=15)
+    counts: Counter[str] = Counter()
+
+    print("=== [1교시] 실제 네이버 쇼핑 리뷰 키워드 분배 결과 ===")
+    for idx, (score, text) in enumerate(samples, start=1):
+        team = keyword_route(text)
+        counts[team] += 1
+        print(f"{idx:02d}. [별점 {score}] -> {team:15s} | {text[:45]}...")
+
+    # 혼합 의도 문장 테스트
+    tricky = "배송은 하루 만에 왔는데 옷이 찢어져 있어서 환불 부탁합니다."
+    print(f"\n[혼합 문장 테스트] {tricky}")
+    print(f"  -> 키워드 규칙 배정: {keyword_route(tricky)} (원래는 cs_refund_team 또는 quality_team 필요)")
+    print("\n부서별 집계:", dict(counts))
+
+
+if __name__ == "__main__":
+    main()

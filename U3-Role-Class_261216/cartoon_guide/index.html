@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>만화로 배우는 AI 역할 분리 & 클래스 설계 (261216)</title>
+  <title>만화로 배우는 AI 역할 분리 & VoC 파이프라인 (261216 전체 복습)</title>
   <style>
     :root {
       --bg: #f8f9fc;
@@ -50,14 +50,14 @@
     .nav-pill.active { background: var(--primary); color: #fff; }
 
     .hero { max-width: 1120px; margin: 28px auto 12px; padding: 0 20px; }
-    .hero-card { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #7c3aed 100%); color: #fff; border-radius: 24px; padding: 34px 32px; box-shadow: 0 18px 40px rgba(37, 99, 235, 0.2); }
+    .hero-card { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #7c3aed 100%); color: #fff; border-radius: 24px; padding: 34px 32px; box-shadow: 0 18px 40px rgba(37, 99, 235, 0.2); }
     .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.25; }
-    .hero-card p { margin: 0 0 20px; color: rgba(255, 255, 255, 0.92); max-width: 720px; font-size: 0.96rem; }
-    .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .roadmap-step { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 12px; padding: 11px 12px; color: #fff; text-decoration: none; display: block; transition: transform 0.15s, background 0.15s; }
+    .hero-card p { margin: 0 0 20px; color: rgba(255, 255, 255, 0.92); max-width: 760px; font-size: 0.96rem; }
+    .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .roadmap-step { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 12px; padding: 10px 11px; color: #fff; text-decoration: none; display: block; transition: transform 0.15s, background 0.15s; }
     .roadmap-step:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.25); }
     .roadmap-step .num { font-size: 0.72rem; font-weight: 800; opacity: 0.85; display: block; }
-    .roadmap-step .label { font-size: 0.88rem; font-weight: 700; display: block; margin-top: 2px; }
+    .roadmap-step .label { font-size: 0.84rem; font-weight: 700; display: block; margin-top: 2px; }
 
     main { max-width: 1120px; margin: 24px auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 32px; }
     .chapter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; scroll-margin-top: 125px; }
@@ -90,6 +90,7 @@
     .code-wrap .fn { color: #60a5fa; }
     .code-wrap .str { color: #86efac; }
     .code-wrap .cm { color: #94a3b8; font-style: italic; }
+    .code-wrap .num { color: #fbbf24; }
 
     .plain-note { background: #fff; border-left: 4px solid var(--ch-color, var(--primary)); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; }
     .plain-note strong { color: var(--ch-color, var(--primary)); }
@@ -132,8 +133,8 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <a class="brand" href="#top">
-          <span class="brand-badge">261216 복습</span>
-          <span>만화로 배우는 AI 역할 분리 & 클래스 설계</span>
+          <span class="brand-badge">261216 전체 복습</span>
+          <span>AI 역할 분리 & VoC 멀티 에이전트 파이프라인</span>
         </a>
         <div class="view-toggle">
           <button id="btnAll" class="active" type="button">📜 전체 한눈에 보기</button>
@@ -142,27 +143,34 @@
       </div>
       <nav class="nav-pills" id="navPills">
         <a class="nav-pill active" href="#ch1">1차시 역할 분리</a>
-        <a class="nav-pill" href="#ch2">2차시 공통 설계도(ABC)</a>
-        <a class="nav-pill" href="#ch3">3차시 팩트체크 리서처</a>
-        <a class="nav-pill" href="#ch4">4차시 독자 맞춤 라이터</a>
-        <a class="nav-pill" href="#cheatsheet">🎯 활용 치트시트</a>
+        <a class="nav-pill" href="#ch2">2차시 공통 설계도</a>
+        <a class="nav-pill" href="#ch3">3차시 팩트 리서처</a>
+        <a class="nav-pill" href="#ch4">4차시 맞춤 라이터</a>
+        <a class="nav-pill" href="#ch5">5차시 이중 리뷰어</a>
+        <a class="nav-pill" href="#ch6">6차시 오케스트레이터</a>
+        <a class="nav-pill" href="#ch7">7차시 종합 데모</a>
+        <a class="nav-pill" href="#cheatsheet">🎯 치트시트</a>
       </nav>
     </div>
   </header>
 
   <section class="hero" id="top">
     <div class="hero-card">
-      <h1>🎬 만화로 배우는 AI 역할 분리 & 클래스 설계 (1~4차시)</h1>
+      <h1>🎬 만화로 배우는 AI 역할 분리 & VoC 파이프라인 (1~6차시 + 데모)</h1>
       <p>
-        <strong>U3-Role-Class_261216</strong> 수업 복습 가이드입니다!
-        한 번에 모든 걸 시키던 프롬프트를 <strong>역할 명세서 → 공통 설계도 → 팩트체크 리서처 → 독자 맞춤 라이터</strong>로
-        체계화하는 과정을 4컷 웹툰과 쉬운 비유로 정리했습니다. (웹툰을 클릭하면 크게 볼 수 있어요!)
+        <strong>U3-Role-Class_261216</strong> 오늘 하루 전체 수업 복습 가이드입니다!
+        오전의 <strong>역할 분리·추상 클래스·리서처·라이터</strong> 설계부터 오후의
+        <strong>하이브리드 리뷰어·3인조 VoC 오케스트레이터·아마존 게임 리뷰 CLI 데모</strong>까지
+        4컷 웹툰과 쉬운 비유로 한눈에 정리했습니다. (웹툰을 클릭하면 크게 볼 수 있어요!)
       </p>
       <div class="roadmap">
-        <a class="roadmap-step" href="#ch1" data-jump="0"><span class="num">01</span><span class="label">역할 분리 & 4대 요소</span></a>
-        <a class="roadmap-step" href="#ch2" data-jump="1"><span class="num">02</span><span class="label">붕어빵 틀(추상 클래스)</span></a>
-        <a class="roadmap-step" href="#ch3" data-jump="2"><span class="num">03</span><span class="label">지어내기 금지 리서처</span></a>
-        <a class="roadmap-step" href="#ch4" data-jump="3"><span class="num">04</span><span class="label">독자별 맞춤 라이터</span></a>
+        <a class="roadmap-step" href="#ch1" data-jump="0"><span class="num">01</span><span class="label">역할 분리(RoleSpec)</span></a>
+        <a class="roadmap-step" href="#ch2" data-jump="1"><span class="num">02</span><span class="label">공통 설계도(ABC)</span></a>
+        <a class="roadmap-step" href="#ch3" data-jump="2"><span class="num">03</span><span class="label">팩트 리서처</span></a>
+        <a class="roadmap-step" href="#ch4" data-jump="3"><span class="num">04</span><span class="label">독자 맞춤 라이터</span></a>
+        <a class="roadmap-step" href="#ch5" data-jump="4"><span class="num">05</span><span class="label">이중 검수 리뷰어</span></a>
+        <a class="roadmap-step" href="#ch6" data-jump="5"><span class="num">06</span><span class="label">3인조 오케스트레이터</span></a>
+        <a class="roadmap-step" href="#ch7" data-jump="6"><span class="num">DEMO</span><span class="label">아마존 게임 CLI</span></a>
       </div>
     </div>
   </section>
@@ -170,7 +178,7 @@
   <main>
     <div class="slide-controls" id="slideControls">
       <button class="slide-btn" id="prevBtn" type="button">← 이전 차시</button>
-      <strong id="slideStatus">1 / 5 · 1차시 역할 분리</strong>
+      <strong id="slideStatus">1 / 8 · 1차시 역할 분리</strong>
       <button class="slide-btn" id="nextBtn" type="button">다음 차시 →</button>
     </div>
 
@@ -207,15 +215,7 @@
     constraints: list[str] <span class="cm"># 제약: 절대 하면 안 되는 행동</span>
     output_format: str     <span class="cm"># 출력 형식: 다음 담당자가 바로 읽을 형태</span></pre>
             <div class="plain-note">
-              <strong>쉬운 통역:</strong> <code>RoleSpec</code>은 AI 직원에게 주는 <strong>명확한 업무 분장표</strong>입니다. 조사 담당에게는 "없는 통계 지어내지 마!", 작성 담당에게는 "조사 자료만 보고 5문장으로 써!"라고 분리해 지시 충돌을 없앱니다.
-            </div>
-          </div>
-          <div class="block">
-            <h3 class="block-title">💬 실제 실행 예시</h3>
-            <div class="chat-list">
-              <div class="chat-item"><span class="chat-badge user">주제</span><span>"국내 중소 제조기업의 AI 품질검사 도입 효과와 초기 주의점"</span></div>
-              <div class="chat-item"><span class="chat-badge sys">리서처</span><span>도입 효과 3줄 + 주의점 3줄만 건조한 팩트로 정리</span></div>
-              <div class="chat-item"><span class="chat-badge ai">라이터</span><span>조사 메모만 바탕으로 제목 1줄 + 경영진용 1단락 보고서 완성!</span></div>
+              <strong>쉬운 통역:</strong> <code>RoleSpec</code>은 AI 직원에게 주는 <strong>명확한 업무 분장표</strong>입니다. 조사 담당과 글쓰기 담당을 분리해 지시 충돌을 없앱니다.
             </div>
           </div>
           <div class="block">
@@ -249,8 +249,8 @@
             <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
             <div class="flow-steps">
               <span class="flow-node highlight">BaseRoleAgent<br><small>공통 설계도(ABC)</small></span><span class="flow-arrow">→</span>
-              <span class="flow-node">BriefResearchAgent<br><small>SummaryWriteAgent</small></span><span class="flow-arrow">→</span>
-              <span class="flow-node">run() 실행 + 시간 측정</span><span class="flow-arrow">→</span>
+              <span class="flow-node">BriefResearch / SummaryWrite</span><span class="flow-arrow">→</span>
+              <span class="flow-node">run() + 시간 측정</span><span class="flow-arrow">→</span>
               <span class="flow-node highlight">AgentResult<br><small>통일된 보고 양식</small></span>
             </div>
           </div>
@@ -263,22 +263,14 @@
     <span class="kw">def</span> <span class="fn">run</span>(self, payload: dict) -> AgentResult:
         <span class="cm"># 공통 실행 + elapsed_sec 측정 후 AgentResult로 통일 반환!</span></pre>
             <div class="plain-note">
-              <strong>쉬운 통역:</strong> 매번 똑같은 보안 규칙과 실행 코드를 복붙하지 않도록 <strong>붕어빵 틀(<code>BaseRoleAgent</code>)</strong>을 만들었습니다. 새 직원을 뽑아도 <code>build_user_prompt</code> 한 개만 작성하면 똑같은 규격(<code>역할 | 내용 | 소요시간</code>)으로 보고합니다.
-            </div>
-          </div>
-          <div class="block">
-            <h3 class="block-title">💬 실제 실행 예시</h3>
-            <div class="chat-list">
-              <div class="chat-item"><span class="chat-badge user">입력</span><span>주제: "사내 생성형 AI 보안 가이드라인 준수 수칙" / 대상: 전 직원</span></div>
-              <div class="chat-item"><span class="chat-badge sys">Researcher</span><span><code>[Researcher | 1.42초]</code> 핵심 수칙 3가지 번호 목록 출력</span></div>
-              <div class="chat-item"><span class="chat-badge ai">Writer</span><span><code>[Writer | 1.18초]</code> 4문장 이내 사내 공지 초안 완성!</span></div>
+              <strong>쉬운 통역:</strong> 매번 같은 코드를 복붙하지 않도록 <strong>공통 붕어빵 틀(<code>BaseRoleAgent</code>)</strong>을 만들었습니다. 새 직원은 질문법만 구현하면 똑같은 규격(역할·내용·소요시간)으로 보고합니다.
             </div>
           </div>
           <div class="block">
             <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
             <div class="usecase-grid">
-              <div class="usecase-item"><span>🏗️</span><span><strong>사내 AI 에이전트 팀 표준화</strong> — 여러 부서용 AI를 일관된 구조로 확장할 때</span></div>
-              <div class="usecase-item"><span>⏱️</span><span><strong>응답 속도 모니터링</strong> — 어느 단계가 느린지 <code>elapsed_sec</code>로 바로 파악</span></div>
+              <div class="usecase-item"><span>🏗️</span><span><strong>사내 AI 에이전트 팀 표준화</strong> — 여러 부서용 AI를 일관된 구조로 확장</span></div>
+              <div class="usecase-item"><span>⏱️</span><span><strong>응답 속도 모니터링</strong> — 어느 단계가 느린지 <code>elapsed_sec</code>로 파악</span></div>
             </div>
           </div>
         </div>
@@ -304,7 +296,7 @@
           <div class="block">
             <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
             <div class="flow-steps">
-              <span class="flow-node">참고 문서 3건<br><small>untrusted_source_docs</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">참고 문서 3건</span><span class="flow-arrow">→</span>
               <span class="flow-node highlight">ResearcherAgent<br><small>구조화 출력 강제</small></span><span class="flow-arrow">→</span>
               <span class="flow-node">핵심사실 + 원문근거</span><span class="flow-arrow">+</span>
               <span class="flow-node highlight">open_questions<br><small>없는 정보 분리!</small></span>
@@ -318,22 +310,14 @@
     open_questions: list[str]   <span class="cm"># 문서에 없어 추가 확인 필요한 항목!</span>
     confidence: float           <span class="cm"># 자료 충분도 (0.0~1.0)</span></pre>
             <div class="plain-note">
-              <strong>쉬운 통역:</strong> AI가 모르는 걸 아는 척 지어내는 <strong>환각(거짓말) 방지 장치</strong>입니다. 문서에 없는 "2분기 예산 한도"를 물어봐도 절대 꾸며내지 않고 <code>open_questions</code> 칸에 솔직하게 적어 둡니다.
-            </div>
-          </div>
-          <div class="block">
-            <h3 class="block-title">💬 실제 실행 예시</h3>
-            <div class="chat-list">
-              <div class="chat-item"><span class="chat-badge user">질문</span><span>"자동화 파일럿 성과와 2분기 확대 확인 사항 (<strong>2분기 예산 한도 포함</strong>)"</span></div>
-              <div class="chat-item"><span class="chat-badge ai">핵심사실</span><span>응답 18분→4분 단축 / 분류 정확도 91.4% / 운영비 35% 절감</span></div>
-              <div class="chat-item"><span class="chat-badge sys">추가확인</span><span><code>open_questions</code>: "2분기 예산 한도는 제공된 문서에 없음 (추가 확인 필요)"</span></div>
+              <strong>쉬운 통역:</strong> AI의 거짓말(환각)을 막는 장치입니다. 문서에 없는 "2분기 예산 한도"를 물어봐도 꾸며내지 않고 <code>open_questions</code> 칸에 솔직하게 분리합니다.
             </div>
           </div>
           <div class="block">
             <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
             <div class="usecase-grid">
-              <div class="usecase-item"><span>📘</span><span><strong>사내 규정·매뉴얼 Q&A</strong> — 없는 규정을 절대 지어내면 안 되는 정확도 필수 업무</span></div>
-              <div class="usecase-item"><span>⚖️</span><span><strong>계약서·법률 문서·논문 팩트 요약</strong> — 원문 인용 근거와 미확인 항목을 동시에 확보</span></div>
+              <div class="usecase-item"><span>📘</span><span><strong>사내 규정·매뉴얼 Q&A</strong> — 없는 규정을 지어내면 안 되는 업무</span></div>
+              <div class="usecase-item"><span>⚖️</span><span><strong>계약서·법률 문서·논문 팩트 요약</strong> — 원문 근거와 미확인 항목 동시 추출</span></div>
             </div>
           </div>
         </div>
@@ -361,7 +345,7 @@
             <div class="flow-steps">
               <span class="flow-node">ResearchBrief<br><small>팩트 JSON 1개</small></span><span class="flow-arrow">→</span>
               <span class="flow-node highlight">WriterAgent<br><small>TONE_GUIDE 적용</small></span><span class="flow-arrow">→</span>
-              <span class="flow-node">👔 경영진용(30초 요약)</span><span class="flow-arrow">+</span>
+              <span class="flow-node">👔 경영진용(30초)</span><span class="flow-arrow">+</span>
               <span class="flow-node">💻 실무자용(제약·체크)</span>
             </div>
           </div>
@@ -372,21 +356,175 @@
     <span class="str">"technical"</span>: <span class="str">"실무자가 운영 계획 짜게 제약 조건과 open_questions 빠짐없이"</span>,
 }</pre>
             <div class="plain-note">
-              <strong>쉬운 통역:</strong> 팩트 자료는 하나지만 <strong>읽는 사람에 맞춰 옷을 갈아입혀 주는 기술</strong>입니다. 경영진에게는 빠른 결론을, 실무자에게는 놓치면 안 될 확인 사항을 뽑아주고, 반영한 팩트 개수(<code>used_findings_count</code>)까지 검증합니다.
-            </div>
-          </div>
-          <div class="block">
-            <h3 class="block-title">💬 실제 실행 예시</h3>
-            <div class="chat-list">
-              <div class="chat-item"><span class="chat-badge ai">EXECUTIVE</span><span>"파일럿 결과 응답 시간 78% 단축·운영비 35% 절감. 2분기 확대 전 예산 확정 필요."</span></div>
-              <div class="chat-item"><span class="chat-badge sys">TECHNICAL</span><span>"정확도 91.4% 달성. 단, 복합 환불 건 담당자 검수 필수 및 2분기 예산 상한 확인 필요."</span></div>
+              <strong>쉬운 통역:</strong> 팩트 자료는 하나지만 <strong>읽는 사람에 맞춰 옷을 갈아입혀 주는 기술</strong>입니다. 없는 수치는 추가하지 않고 반영한 팩트 개수(<code>used_findings_count</code>)까지 세어 줍니다.
             </div>
           </div>
           <div class="block">
             <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
             <div class="usecase-grid">
-              <div class="usecase-item"><span>📢</span><span><strong>임원 보고서 + 실무 공유 문서 동시 생성</strong> — 같은 회의를 두 번 정리할 필요 없음</span></div>
-              <div class="usecase-item"><span>🎓</span><span><strong>고객용 친절 공지 + 내부 CS 매뉴얼</strong> 또는 초보자/전문가용 교육 자료 변환</span></div>
+              <div class="usecase-item"><span>📢</span><span><strong>임원 보고서 + 실무 공유 문서 동시 생성</strong></span></div>
+              <div class="usecase-item"><span>🎓</span><span><strong>고객용 친절 공지 + 내부 CS 매뉴얼</strong> 동시 작성</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5차시 -->
+    <article class="chapter" id="ch5" style="--ch-color:#e11d48; --ch-soft:#fff1f2;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>5차시 · Hybrid VoC Reviewer (Rule + LLM)</span>
+          <h2>깐깐한 하이브리드 리뷰어! 파이썬 규칙 + LLM 이중 검수</h2>
+          <p class="chapter-oneliner">글자 수·금지 번역투는 파이썬이 칼같이 감점하고, 과장·환각은 LLM이 맥락으로 잡아냅니다.</p>
+        </div>
+        <span class="file-pill">05_voc_reviewer.lab.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_05.jpg', '5차시 4컷 웹툰')">
+          <img src="./images/comic_05.jpg" alt="5차시 하이브리드 리뷰어 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">네이버 1~2점 리뷰 8건</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">파이썬 규칙 검사<br><small>위반당 -10점</small></span><span class="flow-arrow">+</span>
+              <span class="flow-node highlight">LLM 환각 검사<br><small>과장·거짓 적발</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">ReviewCard 판정</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap">BANNED_WORDS = (<span class="str">"를 통해"</span>, <span class="str">"을 통해"</span>, <span class="str">"결론적으로"</span>, <span class="str">"시사하는 바"</span>)
+final_score = max(<span class="num">0</span>, llm_res.score - <span class="num">10</span> * len(rule_issues))
+passed = final_score >= self.pass_score <span class="kw">and not</span> llm_res.hallucination <span class="kw">and not</span> rule_issues</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> LLM 혼자 채점하면 글자 수나 금지어를 놓치기 쉽습니다. <strong>규칙은 파이썬, 맥락·환각은 LLM</strong>이 맡는 2중 보안 검수 구조입니다!
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge sys">과장 초안</span><span>"<strong>결론적으로</strong> ... 다음 달 <strong>반품률 90% 급증</strong>" → 금지어 + 환각 적발 <strong>불합격!</strong></span></div>
+              <div class="chat-item"><span class="chat-badge ai">담백 초안</span><span>"배송 지연·상품 불량 반복 → 출고 검수 강화·사전 안내 필요" → <strong>통과!</strong></span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🛒</span><span><strong>고객 리뷰(VoC) 보고서 자동 검수</strong> 및 과장 광고·금칙어 필터링</span></div>
+              <div class="usecase-item"><span>📰</span><span><strong>보도자료·사내 공지</strong>의 문체 가이드 + 팩트체크 이중 검증</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6차시 -->
+    <article class="chapter" id="ch6" style="--ch-color:#0891b2; --ch-soft:#ecfeff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>6차시 · VoC Orchestrator (3인조 드림팀)</span>
+          <h2>3인조 드림팀 총지휘! VoC 오케스트레이터</h2>
+          <p class="chapter-oneliner">리서처가 불만 3가지를 뽑고, 라이터와 리뷰어가 합격점(85점)이 나올 때까지 스스로 고쳐 씁니다.</p>
+        </div>
+        <span class="file-pill">06_voc_orchestrator_lab.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_06.jpg', '6차시 4컷 웹툰')">
+          <img src="./images/comic_06.jpg" alt="6차시 VoC 오케스트레이터 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">불만 리뷰 12건</span><span class="flow-arrow">→</span>
+              <span class="flow-node">리서처<br><small>불만 3종 추출</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">라이터 ↔ 리뷰어<br><small>최대 3회 퇴고 루프</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">JSON 이력 저장</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">for</span> rev <span class="kw">in</span> range(<span class="num">1</span>, task.max_revisions + <span class="num">1</span>):
+    draft = self.writer.<span class="fn">run</span>(task, brief, feedback=feedback, revision=rev)
+    review = self.reviewer.<span class="fn">run</span>(task, brief, draft)
+    <span class="kw">if</span> review.passed:
+        <span class="kw">break</span>
+    feedback = review.feedback  <span class="cm"># 반려 시 수정 지시를 다음 라운드에 전달!</span></pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 지휘자(<code>VoCOrchestrator</code>)가 3명의 전문가를 한 파이프라인으로 묶었습니다. 100자 미만이면 -15점, 금지어 -10점을 매겨 <strong>합격할 때까지 자동 재수정</strong>하고 전 과정을 JSON 파일로 기록합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge sys">1차 반려</span><span>2문장 짧은 메모 → 리뷰어: "100자 미만(-15점)! 구체적 개선안 보강 필요"</span></div>
+              <div class="chat-item"><span class="chat-badge ai">2차 통과</span><span>상품품질팀 맞춤 4문장 개선안 완성 → 85점 이상 통과 & 이력 저장!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📦</span><span><strong>쇼핑몰 주간 VoC 리포트 자동화</strong> (상품품질팀·물류배송팀별 맞춤 발행)</span></div>
+              <div class="usecase-item"><span>📱</span><span><strong>앱스토어·구글플레이 리뷰 분석 → 개발팀 개선안 자동 보고</strong></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7차시 종합 데모 -->
+    <article class="chapter" id="ch7" style="--ch-color:#16a34a; --ch-soft:#f0fdf4;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>7차시 종합 데모 · Amazon Game Reviews CLI</span>
+          <h2>실전 완성판! 아마존 게임 리뷰 CLI & 리서처 재검증 루프</h2>
+          <p class="chapter-oneliner">옵션만 바꿔 긍정/부정·담당 팀을 전환하고, 리뷰어 피드백을 리서처까지 다시 받아 근거를 재확인합니다.</p>
+        </div>
+        <span class="file-pill">demo.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_07.jpg', '7차시 종합 데모 4컷 웹툰')">
+          <img src="./images/comic_07.jpg" alt="7차시 종합 데모 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">CLI 옵션 입력<br><small>--sentiment / --target-team</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">아마존 .json.gz<br><small>안전 압축 추출</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">리서처→라이터→리뷰어<br><small>전 팀 피드백 순환!</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">최종 보고서 발행</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">for</span> rev <span class="kw">in</span> range(<span class="num">1</span>, task.max_revisions + <span class="num">1</span>):
+    brief = self.researcher.<span class="fn">run</span>(task, feedback=feedback)  <span class="cm"># 리서처도 재검토!</span>
+    draft = self.writer.<span class="fn">run</span>(task, brief, feedback=feedback, revision=rev)
+    review = self.reviewer.<span class="fn">run</span>(task, brief, draft)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 6차시에서 한 단계 더 진화해, 검수 피드백이 <strong>라이터뿐 아니라 리서처에게도 전달</strong>되어 원문 근거를 다시 확인합니다. 또한 <code>argparse</code>로 터미널에서 옵션만 바꿔 실행할 수 있는 실무형 CLI 도구입니다!
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">실행 명령</span><span><code>python demo.py --sentiment negative --target-team 게임기획팀</code></span></div>
+              <div class="chat-item"><span class="chat-badge sys">1~2차 보완</span><span>1차: 근거 재확인·추정 제거 / 2차: 팀 실행 행동 구체화</span></div>
+              <div class="chat-item"><span class="chat-badge ai">3차 발행</span><span>게임기획팀용 최종 보고서 발행 + <code>logs/demo_voc_trace.json</code> 저장!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🎮</span><span><strong>글로벌 리뷰(아마존·스팀·앱마켓) 대용량 다국어 VoC 분석기</strong></span></div>
+              <div class="usecase-item"><span>⚙️</span><span><strong>스케줄러·배치 자동화</strong> — 옵션만 바꿔 매일 부서별 리포트 자동 생성</span></div>
             </div>
           </div>
         </div>
@@ -395,7 +533,7 @@
 
     <!-- 치트시트 -->
     <section class="cheatsheet" id="cheatsheet">
-      <h2>🎯 상황별 추천 치트시트 (오늘 배운 코드, 언제 쓸까?)</h2>
+      <h2>🎯 상황별 추천 치트시트 (오늘 배운 7가지, 언제 쓸까?)</h2>
       <p>필요한 상황을 클릭하면 해당 차시 웹툰과 설명으로 바로 이동합니다.</p>
       <div class="table-wrap">
         <table>
@@ -407,13 +545,16 @@
             <tr><td>여러 AI 직원을 일관된 규격·속도로 관리할 때</td><td><strong>2차시</strong> · BaseRoleAgent</td><td>공통 설계도 상속으로 재사용성 & 결과 통일</td><td><a class="jump-link" href="#ch2" data-jump="1">2차시 보기</a></td></tr>
             <tr><td>거짓말(환각) 없이 원문 팩트만 정확히 뽑을 때</td><td><strong>3차시</strong> · ResearcherAgent</td><td>문서에 없는 내용은 open_questions로 안전 분리</td><td><a class="jump-link" href="#ch3" data-jump="2">3차시 보기</a></td></tr>
             <tr><td>같은 팩트를 경영진·실무자·고객 맞춤으로 쓸 때</td><td><strong>4차시</strong> · WriterAgent</td><td>TONE_GUIDE로 독자별 초안 2종 이상 동시 생성</td><td><a class="jump-link" href="#ch4" data-jump="3">4차시 보기</a></td></tr>
+            <tr><td>글자 수·금칙어 + 과장/환각을 이중으로 거를 때</td><td><strong>5차시</strong> · VoCReviewerAgent</td><td>파이썬 규칙 감점 + LLM 환각 판정 결합</td><td><a class="jump-link" href="#ch5" data-jump="4">5차시 보기</a></td></tr>
+            <tr><td>리뷰 수집→분석→작성→검수를 한 번에 자동화할 때</td><td><strong>6차시</strong> · VoCOrchestrator</td><td>3인조 드림팀 지휘 + 반려·재수정 루프</td><td><a class="jump-link" href="#ch6" data-jump="5">6차시 보기</a></td></tr>
+            <tr><td>옵션만 바꿔 대용량 글로벌 리뷰를 팀별로 분석할 때</td><td><strong>7차시 데모</strong> · demo.py</td><td>CLI 옵션 + 압축 파일 안전 처리 + 리서처 재검증</td><td><a class="jump-link" href="#ch7" data-jump="6">7차시 보기</a></td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <footer>U3-Role-Class_261216 · 비전공자를 위한 AI 카툰 복습 가이드 (오프라인 지원 HTML)</footer>
+  <footer>U3-Role-Class_261216 · 비전공자를 위한 AI 카툰 복습 가이드 전체판 (오프라인 지원 HTML)</footer>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <button class="lightbox-close" type="button" aria-label="닫기">×</button>
@@ -421,8 +562,8 @@
   </div>
 
   <script>
-    const sections = ['ch1','ch2','ch3','ch4','cheatsheet'].map(id => document.getElementById(id));
-    const titles = ['1차시 역할 분리','2차시 공통 설계도(ABC)','3차시 팩트체크 리서처','4차시 독자 맞춤 라이터','🎯 활용 치트시트'];
+    const sections = ['ch1','ch2','ch3','ch4','ch5','ch6','ch7','cheatsheet'].map(id => document.getElementById(id));
+    const titles = ['1차시 역할 분리','2차시 공통 설계도','3차시 팩트 리서처','4차시 맞춤 라이터','5차시 이중 리뷰어','6차시 오케스트레이터','7차시 종합 데모','🎯 활용 치트시트'];
     const btnAll = document.getElementById('btnAll');
     const btnSlide = document.getElementById('btnSlide');
     const slideControls = document.getElementById('slideControls');
