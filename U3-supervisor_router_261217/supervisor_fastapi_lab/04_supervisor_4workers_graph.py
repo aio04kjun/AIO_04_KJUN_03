@@ -20,7 +20,7 @@ load_dotenv(override=True)
 WorkerTeam = Literal["delivery_team", "quality_team", "cs_refund_team", "general_team"]
 
 # [참여 미션] 임계값을 0.65에서 0.90으로 올려 보고, 애매한 문의가 general_team으로 빠지는지 확인하세요.
-CONFIDENCE_THRESHOLD = 0.65
+CONFIDENCE_THRESHOLD = 0.90
 
 
 class RouteDecision(BaseModel):
