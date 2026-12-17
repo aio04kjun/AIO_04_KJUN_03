@@ -1,0 +1,108 @@
+{
+  "timestamp_utc": "2026-12-17T08:28:01.605801+00:00",
+  "total_count": 12,
+  "avg_confidence": 0.583,
+  "fallback_count": 11,
+  "team_distribution": {
+    "general_team": 11,
+    "quality_team": 1
+  },
+  "results": [
+    {
+      "request_id": "SHOP-199896",
+      "selected_team": "general_team",
+      "confidence": 0.7,
+      "routing_reason": "상품 불량 및 마감 불만으로 인해 품질팀에 전달해야 합니다. (확신도 0.70 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 안녕하세요, 불편을 드려 정말 죄송합니다. 제품 상태에 대한 자세한 정보를 알려주시면, 문제 해결을 위해 최선을 다하겠습니다. 추가로 어떤 부분이 불편하셨는지 말씀해 주시면 감사하겠습니다."
+    },
+    {
+      "request_id": "SHOP-199963",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "The message expresses a concern about door thickness but lacks clarity on whether it's a complaint, inquiry, or feedback. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 문 두께가 중요한 상황이시군요. 어떤 용도로 사용하실 문인지, 혹시 추가적인 정보가 필요하신가요? 도움이 필요하시면 언제든지 말씀해 주세요!"
+    },
+    {
+      "request_id": "SHOP-199974",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품 색상에 대한 불만으로 보이며, 잘못된 색상이 배송된 경우 품질 문제로 판단할 수 있습니다. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 불편을 드려 죄송합니다. 주문하신 브라운 색상이 아닌 베이지가 도착한 것에 대해 확인해보겠습니다. 주문 번호나 추가 정보를 알려주시면 더욱 정확하게 도와드릴 수 있습니다."
+    },
+    {
+      "request_id": "SHOP-199996",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "The message expresses a vague sentiment about dissatisfaction, but it does not clearly indicate a specific issue related to delivery, quality, refund, or general inquiry. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 장마철에는 기분이 우울해질 수 있죠. 혹시 어떤 부분이 달지 않다고 느끼시는지 구체적으로 말씀해 주시면 더 도움을 드릴 수 있을 것 같아요."
+    },
+    {
+      "request_id": "SHOP-199958",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "의도가 불명확하며, 단순한 문의로 보입니다. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 두피 트러블로 불편을 겪고 계시다니 안타깝습니다. 혹시 어떤 증상이 나타나고 있는지, 또는 이전에 사용하신 제품이 있는지 추가 정보를 주시면 더 정확한 도움을 드릴 수 있을 것 같습니다."
+    },
+    {
+      "request_id": "SHOP-199965",
+      "selected_team": "general_team",
+      "confidence": 0.7,
+      "routing_reason": "상품의 사이즈에 대한 불만이 있으며, 이는 품질 관련 문제로 판단됨. (확신도 0.70 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 불편을 드려서 정말 죄송합니다. 구매하신 제품의 사이즈에 대해 좀 더 자세히 말씀해 주시면, 다른 대안이나 해결 방법을 찾아드릴 수 있도록 도와드리겠습니다. 추가 정보 부탁드립니다!"
+    },
+    {
+      "request_id": "SHOP-199973",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "고객의 의도가 불명확하며, 내용물이 안 나온다는 표현이 구체적인 문제를 명시하지 않고 감정적인 반응이 포함되어 있어 일반 문의로 분류. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 불편을 드려 정말 죄송합니다. 어떤 제품에서 내용물이 나오지 않는지 구체적으로 말씀해 주시면, 문제 해결에 도움이 될 수 있도록 최선을 다하겠습니다. 추가 정보를 주시면 감사하겠습니다."
+    },
+    {
+      "request_id": "SHOP-199887",
+      "selected_team": "quality_team",
+      "confidence": 0.9,
+      "routing_reason": "상품 불량으로 인해 바느질이 엉망이고 튿어진 부분이 있다는 내용이므로 품질팀으로 분배합니다.",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 고객님, 불편을 드려 진심으로 사과드립니다. 바느질 품질에 대한 검수 기준을 강화하여 이러한 문제가 재발하지 않도록 개선하겠습니다. 추가적인 문제가 있으시면 언제든지 말씀해 주세요."
+    },
+    {
+      "request_id": "SHOP-199957",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "고객이 칭찬과 불만을 혼합하여 표현하고 있으며, 의도가 명확하지 않음. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 의견 감사합니다! 포토그래퍼와 디자이너의 뛰어난 실력에 대해 말씀해 주셔서 기쁩니다. 혹시 구체적으로 어떤 사진이나 디자인이 마음에 드셨는지 추가로 말씀해 주실 수 있을까요?"
+    },
+    {
+      "request_id": "SHOP-199902",
+      "selected_team": "general_team",
+      "confidence": 0.7,
+      "routing_reason": "상품의 색상 불만과 고무가 빠진 문제는 품질 관련 이슈로 판단됩니다. (확신도 0.70 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 불편을 드려서 정말 죄송합니다. 고무가 몇 개 빠졌다는 말씀에 대해 확인해보겠습니다. 정확한 처리를 위해 주문 번호나 제품명을 알려주시면 감사하겠습니다."
+    },
+    {
+      "request_id": "SHOP-199959",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품에 대한 불만과 가격에 대한 언급이 있어 품질 팀으로 분배합니다. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 의견 감사합니다. 제품에 대한 불만이 있으셨군요. 어떤 점이 특히 아쉬우셨는지 더 자세히 말씀해 주시면, 개선에 도움이 될 것 같습니다."
+    },
+    {
+      "request_id": "SHOP-199956",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품의 성능과 고정 문제에 대한 불만이 포함되어 있어 품질팀으로 분배합니다. (확신도 0.50 < 0.9, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 불편을 드려서 정말 죄송합니다. 제품에 문제가 있는 것 같아 안타깝네요. 혹시 어떤 제품인지, 구체적인 모델명을 알려주시면 더 정확한 도움을 드릴 수 있을 것 같습니다."
+    }
+  ]
+}
