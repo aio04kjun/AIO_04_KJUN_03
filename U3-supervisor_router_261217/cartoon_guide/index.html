@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>만화로 배우는 Supervisor 라우팅 & FastAPI 작업 분배 (261217 전체 복습)</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --surface-soft: #f3f5fa;
+      --text: #1e2433;
+      --text-muted: #5a647a;
+      --border: #e4e8f2;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --code-bg: #161b26;
+      --code-text: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .brand-badge { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+
+    .view-toggle { display: inline-flex; background: var(--surface-soft); padding: 4px; border-radius: 999px; border: 1px solid var(--border); gap: 4px; }
+    .view-toggle button { border: none; background: transparent; color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .view-toggle button.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill { flex: 0 0 auto; text-decoration: none; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: var(--surface-soft); padding: 6px 12px; border-radius: 999px; transition: all 0.18s; }
+    .nav-pill:hover { color: var(--primary); background: var(--primary-soft); }
+    .nav-pill.active { background: var(--primary); color: #fff; }
+
+    .hero { max-width: 1120px; margin: 28px auto 12px; padding: 0 20px; }
+    .hero-card { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #7c3aed 100%); color: #fff; border-radius: 24px; padding: 34px 32px; box-shadow: 0 18px 40px rgba(37, 99, 235, 0.2); }
+    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.25; }
+    .hero-card p { margin: 0 0 20px; color: rgba(255, 255, 255, 0.92); max-width: 780px; font-size: 0.96rem; }
+    .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .roadmap-step { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 12px; padding: 10px 11px; color: #fff; text-decoration: none; display: block; transition: transform 0.15s, background 0.15s; }
+    .roadmap-step:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.25); }
+    .roadmap-step .num { font-size: 0.72rem; font-weight: 800; opacity: 0.85; display: block; }
+    .roadmap-step .label { font-size: 0.83rem; font-weight: 700; display: block; margin-top: 2px; }
+
+    main { max-width: 1120px; margin: 24px auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 32px; }
+    .chapter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; scroll-margin-top: 125px; }
+    .chapter.hidden-slide { display: none; }
+    .chapter-header { padding: 24px 28px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: linear-gradient(180deg, #fff 0%, #fafbff 100%); }
+    .chapter-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; color: var(--ch-color, var(--primary)); }
+    .chapter-kicker .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ch-color, var(--primary)); }
+    .chapter-header h2 { margin: 4px 0 0; font-size: clamp(1.25rem, 2.2vw, 1.55rem); }
+    .chapter-oneliner { margin: 4px 0 0; color: var(--text-muted); font-size: 0.94rem; }
+    .file-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; }
+
+    .chapter-body { padding: 26px 28px 30px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 900px) { .chapter-body { grid-template-columns: 1fr; padding: 20px; } .chapter-header { padding: 20px; } }
+
+    .comic-box { position: relative; background: #fff; border: 2px solid var(--border); border-radius: var(--radius-md); overflow: hidden; cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; }
+    .comic-box:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); }
+    .comic-box img { display: block; width: 100%; height: auto; }
+    .zoom-hint { position: absolute; right: 12px; bottom: 12px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; }
+
+    .info-stack { display: flex; flex-direction: column; gap: 18px; }
+    .block { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; }
+    .block-title { font-size: 0.88rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; gap: 7px; }
+    .flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flow-node { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 11px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-sm); }
+    .flow-node.highlight { border-color: var(--ch-color, var(--primary)); background: var(--ch-soft, var(--primary-soft)); color: var(--ch-color, var(--primary)); }
+    .flow-arrow { color: #94a3b8; font-weight: 900; }
+
+    .code-wrap { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); padding: 13px 15px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; line-height: 1.55; margin: 0 0 10px; }
+    .code-wrap .kw { color: #c084fc; font-weight: 600; }
+    .code-wrap .fn { color: #60a5fa; }
+    .code-wrap .str { color: #86efac; }
+    .code-wrap .cm { color: #94a3b8; font-style: italic; }
+    .code-wrap .num { color: #fbbf24; }
+
+    .plain-note { background: #fff; border-left: 4px solid var(--ch-color, var(--primary)); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; }
+    .plain-note strong { color: var(--ch-color, var(--primary)); }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; }
+    .chat-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; }
+    .chat-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; margin-top: 2px; }
+    .chat-badge.user { background: #e0e7ff; color: #3730a3; }
+    .chat-badge.ai { background: #dcfce7; color: #166534; }
+    .chat-badge.sys { background: #fef3c7; color: #92400e; }
+
+    .usecase-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .usecase-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.85rem; display: flex; align-items: flex-start; gap: 8px; }
+
+    .slide-controls { display: none; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 18px; box-shadow: var(--shadow-sm); }
+    .slide-controls.visible { display: flex; }
+    .slide-btn { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-weight: 700; font-size: 0.88rem; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-family: inherit; }
+    .slide-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slide-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .cheatsheet { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 26px 28px; scroll-margin-top: 125px; }
+    .cheatsheet h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .cheatsheet p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.92rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-soft); font-weight: 800; }
+    .jump-link { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; text-decoration: none; }
+    .jump-link:hover { background: var(--primary); color: #fff; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 999; background: rgba(15, 23, 42, 0.88); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: min(92vw, 880px); max-height: 90vh; border-radius: 16px; }
+    .lightbox-close { position: fixed; top: 20px; right: 24px; background: rgba(255, 255, 255, 0.18); color: #fff; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.84rem; padding: 12px 20px 40px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <a class="brand" href="#top">
+          <span class="brand-badge">261217 전체 복습</span>
+          <span>Supervisor 라우팅 & FastAPI 작업 분배 시뮬레이터</span>
+        </a>
+        <div class="view-toggle">
+          <button id="btnAll" class="active" type="button">📜 전체 한눈에 보기</button>
+          <button id="btnSlide" type="button">📖 한 차시씩 넘겨보기</button>
+        </div>
+      </div>
+      <nav class="nav-pills" id="navPills">
+        <a class="nav-pill active" href="#ch1">1차시 키워드 한계</a>
+        <a class="nav-pill" href="#ch2">2차시 구조화 라우터</a>
+        <a class="nav-pill" href="#ch3">3차시 Command 제어</a>
+        <a class="nav-pill" href="#ch4">4차시 임계값 & AI워커</a>
+        <a class="nav-pill" href="#ch5">5차시 FastAPI 뼈대</a>
+        <a class="nav-pill" href="#ch6">6차시 lifespan 연동</a>
+        <a class="nav-pill" href="#ch7">7차시 일괄 시뮬레이터</a>
+        <a class="nav-pill" href="#ch8">8차시 불만 샘플링</a>
+        <a class="nav-pill" href="#cheatsheet">🎯 치트시트</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-card">
+      <h1>🎬 만화로 배우는 Supervisor 라우팅 & FastAPI 작업 분배 (1~8차시)</h1>
+      <p>
+        <strong>U3-supervisor_router_261217 / supervisor_fastapi_lab</strong> 전체 복습 가이드입니다!
+        <strong>단순 키워드 분배의 함정</strong>에서 출발해 <strong>구조화 AI 분류기·LangGraph Command·확신도 0.90 안전장치</strong>를 만들고,
+        <strong>FastAPI 비동기 서버·20건 동시 일괄 시뮬레이터·불만 리뷰 샘플링</strong>까지 4컷 웹툰과 쉬운 통역으로 정리했습니다. (웹툰을 클릭하면 크게 볼 수 있어요!)
+      </p>
+      <div class="roadmap">
+        <a class="roadmap-step" href="#ch1" data-jump="0"><span class="num">01</span><span class="label">키워드 분배 한계</span></a>
+        <a class="roadmap-step" href="#ch2" data-jump="1"><span class="num">02</span><span class="label">구조화 AI 분류기</span></a>
+        <a class="roadmap-step" href="#ch3" data-jump="2"><span class="num">03</span><span class="label">Command 라우터</span></a>
+        <a class="roadmap-step" href="#ch4" data-jump="3"><span class="num">04</span><span class="label">임계값 & AI 워커</span></a>
+        <a class="roadmap-step" href="#ch5" data-jump="4"><span class="num">05</span><span class="label">FastAPI 뼈대</span></a>
+        <a class="roadmap-step" href="#ch6" data-jump="5"><span class="num">06</span><span class="label">lifespan 실전 API</span></a>
+        <a class="roadmap-step" href="#ch7" data-jump="6"><span class="num">07</span><span class="label">일괄 시뮬레이터</span></a>
+        <a class="roadmap-step" href="#ch8" data-jump="7"><span class="num">08</span><span class="label">불만 리뷰 샘플링</span></a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="slide-controls" id="slideControls">
+      <button class="slide-btn" id="prevBtn" type="button">← 이전 차시</button>
+      <strong id="slideStatus">1 / 9 · 1차시 키워드 한계</strong>
+      <button class="slide-btn" id="nextBtn" type="button">다음 차시 →</button>
+    </div>
+
+    <!-- 1차시 -->
+    <article class="chapter" id="ch1" style="--ch-color:#2563eb; --ch-soft:#eff6ff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>1차시 · Keyword Routing Limit</span>
+          <h2>단어만 찾으면 엉뚱한 팀으로! 키워드 규칙 분배의 함정</h2>
+          <p class="chapter-oneliner">단순 단어 포함 규칙은 먼저 적힌 if 조건에 걸려 혼합 의도 문장을 쉽게 오분류합니다.</p>
+        </div>
+        <span class="file-pill">01_keyword_routing_limit.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_01.jpg', '1차시 4컷 웹툰')">
+          <img src="./images/comic_01.jpg" alt="1차시 키워드 규칙 분배 한계 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">네이버 리뷰 15건<br><small>랜덤 추출</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">keyword_route()<br><small>특정 단어 검사</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">첫 if 조건 팀 배정</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">혼합 문장 오분류!</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">if</span> any(word <span class="kw">in</span> review_text <span class="kw">for</span> word <span class="kw">in</span> (<span class="str">"배송"</span>, <span class="str">"택배"</span>, <span class="str">"도착"</span>, <span class="str">"포장"</span>)):
+    <span class="kw">return</span> <span class="str">"delivery_team"</span>
+<span class="kw">if</span> any(word <span class="kw">in</span> review_text <span class="kw">for</span> word <span class="kw">in</span> (<span class="str">"환불"</span>, <span class="str">"반품"</span>, <span class="str">"교환"</span>, <span class="str">"취소"</span>)):
+    <span class="kw">return</span> <span class="str">"cs_refund_team"</span></pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 문장의 진짜 의도는 읽지 못하고 <strong>가장 위에 적힌 단어</strong>만 보고 배정합니다. "배송" 칭찬 뒤에 "환불" 요청이 있어도 무조건 배송팀으로 보내 버립니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">혼합 문장</span><span>"<strong>배송</strong>은 하루 만에 왔는데 옷이 찢어져 있어서 <strong>환불</strong> 부탁합니다."</span></div>
+              <div class="chat-item"><span class="chat-badge sys">오분류 결과</span><span><code>delivery_team</code> 배정! (실제로는 <code>cs_refund_team</code> 필요)</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🧪</span><span><strong>AI 도입 전 베이스라인 검증</strong> — 기존 규칙 기반 분류의 한계 파악</span></div>
+              <div class="usecase-item"><span>🏷️</span><span><strong>고정 오류 코드·주문번호 1차 필터</strong>처럼 문맥이 필요 없는 단순 분기</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2차시 -->
+    <article class="chapter" id="ch2" style="--ch-color:#059669; --ch-soft:#ecfdf5;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>2차시 · Structured Output Router</span>
+          <h2>문맥을 읽고 정해진 양식으로 보고! 구조화 AI 분류기</h2>
+          <p class="chapter-oneliner">Pydantic 모델(RouteDecision)로 AI가 부서·확신도·이유를 빈틈없는 규격으로 반환하게 만듭니다.</p>
+        </div>
+        <span class="file-pill">02_structured_router.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_02.jpg', '2차시 4컷 웹툰')">
+          <img src="./images/comic_02.jpg" alt="2차시 구조화 출력 AI 라우터 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">문의 원문<br><small>&lt;untrusted_user_input&gt;</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">with_structured_output<br><small>RouteDecision 강제</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">부서 · 확신도 · 이유</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">class</span> <span class="fn">RouteDecision</span>(BaseModel):
+    next_worker: WorkerTeam          <span class="cm"># 4개 부서 중 딱 1곳만 허용</span>
+    confidence: float = Field(ge=<span class="num">0.0</span>, le=<span class="num">1.0</span>)
+    reason: str                      <span class="cm"># 선택 이유 한 줄 요약</span>
+
+structured = llm.<span class="fn">with_structured_output</span>(RouteDecision)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> AI에게 자유 서술 대신 <strong>체크리스트 양식(`RouteDecision`)</strong>에 채워 넣게 강제합니다. 또한 사용자 글을 태그로 감싸 시스템을 속이는 공격도 방어합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">혼합 문장</span><span>"배송은 하루 만에 왔는데 옷이 찢어져 있어서 환불 부탁합니다."</span></div>
+              <div class="chat-item"><span class="chat-badge ai">AI 분류</span><span><code>[cs_refund_team | 확신도 0.95]</code> 옷 파손으로 인한 환불 요청</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📩</span><span><strong>고객 문의·이메일·사내 헬프데스크 티켓 자동 분류</strong></span></div>
+              <div class="usecase-item"><span>📊</span><span><strong>확신도와 분류 근거를 함께 남겨</strong> 운영자가 결과를 검증해야 할 때</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3차시 -->
+    <article class="chapter" id="ch3" style="--ch-color:#d97706; --ch-soft:#fffbeb;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>3차시 · LangGraph Command Router</span>
+          <h2>상태 저장과 팀 이동을 한 번에! LangGraph Command 라우터</h2>
+          <p class="chapter-oneliner">Supervisor가 Command 하나로 공유 상태를 기록하고 4개 부서 노드 중 알맞은 팀으로 즉시 이동시킵니다.</p>
+        </div>
+        <span class="file-pill">03_langgraph_command_router.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_03.jpg', '3차시 4컷 웹툰')">
+          <img src="./images/comic_03.jpg" alt="3차시 LangGraph Command 라우터 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">START</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">supervisor_router<br><small>Command(goto+update)</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">4개 팀 노드<br><small>담당자·처리기한 안내</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">END</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">return</span> <span class="fn">Command</span>(
+    goto=decision.next_worker,       <span class="cm"># 다음 이동할 부서 노드 지정</span>
+    update={                         <span class="cm"># 공유 상태(RoutingState) 동시 기록</span>
+        <span class="str">"selected_team"</span>: decision.next_worker,
+        <span class="str">"confidence"</span>: round(decision.confidence, <span class="num">3</span>),
+        <span class="str">"reason"</span>: decision.reason,
+    },
+)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> <code>Command</code>는 <strong>장부 기록(<code>update</code>)과 선로 전환(<code>goto</code>)을 한 번에 처리하는 지휘봉</strong>입니다. 배정된 부서 노드에서는 담당자 이름·직급과 예상 처리 기한까지 자동으로 답변합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">고객 문의</span><span>"박스 열자마자 컵 손잡이가 깨져 있어서 교환하고 싶습니다."</span></div>
+              <div class="chat-item"><span class="chat-badge ai">부서 접수</span><span><code>[교환·환불팀 | 박지훈 주임]</code> 접수 완료 · ※ 예상 처리 기한: 2영업일 이내</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🏢</span><span><strong>접수 → 부서 배정 → 담당자 안내</strong>까지 이어지는 사내 자동 접수 워크플로우</span></div>
+              <div class="usecase-item"><span>🔀</span><span><strong>복잡한 조건 분기</strong>를 별도 엣지 함수 없이 한 곳에서 깔끔하게 제어할 때</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4차시 -->
+    <article class="chapter" id="ch4" style="--ch-color:#9333ea; --ch-soft:#faf5ff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>4차시 · Confidence Threshold & Async AI Workers</span>
+          <h2>애매하면 안전하게 우회! 확신도 임계값 0.90 & 비동기 AI 워커</h2>
+          <p class="chapter-oneliner">확신도가 0.90 미만이면 일반안내팀으로 안전 우회(Fallback)하고, 4개 팀 모두 실제 AI 답변을 비동기 생성합니다.</p>
+        </div>
+        <span class="file-pill">04_supervisor_4workers_graph.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_04.jpg', '4차시 4컷 웹툰')">
+          <img src="./images/comic_04.jpg" alt="4차시 확신도 임계값과 비동기 4개 AI 워커 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">비동기 Router<br><small>await ainvoke</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">확신도 &lt; 0.90?<br><small>general_team 우회</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">4개 AI 부서 워커<br><small>맞춤 답변 생성</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">JSON 로그 저장</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap">CONFIDENCE_THRESHOLD = <span class="num">0.90</span>
+
+fallback_triggered = decision.confidence &lt; CONFIDENCE_THRESHOLD
+target = <span class="str">"general_team"</span> <span class="kw">if</span> fallback_triggered <span class="kw">else</span> decision.next_worker</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> AI가 헷갈리는 문의(확신도 0.90 미만)를 억지로 전문 팀에 넘기지 않고 <strong>일반안내팀으로 안전 우회</strong>시켜 추가 정보를 물어보게 합니다. <code>async/await</code> 비동기 구조라 FastAPI 서버에 그대로 이식됩니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">애매한 문의</span><span>"음 그냥 그런 것 같기도 하고 잘 모르겠네요."</span></div>
+              <div class="chat-item"><span class="chat-badge sys">안전 우회</span><span>확신도 &lt; 0.90 → <code>general_team</code> (<code>Fallback=True</code>) & <code>logs/04_supervisor_graph_trace.json</code> 저장</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🛡️</span><span><strong>오분류 리스크가 큰 CS·금융·의료 문의</strong>의 안전망(Fallback) 설계</span></div>
+              <div class="usecase-item"><span>📝</span><span><strong>분배 사유와 Fallback 여부를 JSON 감사 이력</strong>으로 보관해야 할 때</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5차시 -->
+    <article class="chapter" id="ch5" style="--ch-color:#e11d48; --ch-soft:#fff1f2;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>5차시 · FastAPI Router Skeleton</span>
+          <h2>웹 서버의 뼈대 세우기! FastAPI APIRouter & 입출력 계약</h2>
+          <p class="chapter-oneliner">AI를 붙이기 전에 웹 API 경로(/health, /route)와 Pydantic 입출력 규격을 먼저 세우고 무료로 테스트합니다.</p>
+        </div>
+        <span class="file-pill">05_fastapi_router_skeleton.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_05.jpg', '5차시 4컷 웹툰')">
+          <img src="./images/comic_05.jpg" alt="5차시 FastAPI 라우터 뼈대 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">FastAPI 앱</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">APIRouter<br><small>/api/v1/dispatch</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">Pydantic 검증<br><small>2~1000자 체크</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">테스트 응답 반환</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap">dispatch_router = <span class="fn">APIRouter</span>(prefix=<span class="str">"/api/v1/dispatch"</span>, tags=[<span class="str">"Dispatch"</span>])
+
+<span class="kw">class</span> <span class="fn">DispatchRequest</span>(BaseModel):
+    request_id: str = Field(default=<span class="str">"REQ-100"</span>)
+    user_query: str = Field(min_length=<span class="num">2</span>, max_length=<span class="num">1000</span>)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 가게 인테리어를 먼저 끝내고 주방(AI)을 연결하는 전략입니다. <code>min_length=2</code> 같은 입출력 계약을 정해두면 잘못된 요청은 서버 입구에서 자동 거절되고, Swagger UI에서 API 비용 없이 사전 점검할 수 있습니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">Swagger 요청</span><span><code>POST /api/v1/dispatch/route</code> · <code>"배송 언제 오나요?"</code></span></div>
+              <div class="chat-item"><span class="chat-badge ai">뼈대 응답</span><span><code>[테스트 응답] '배송 언제 오나요?' 문의를 정상 접수했습니다.</code></span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🤝</span><span><strong>프론트엔드·백엔드 협업</strong> — API 입출력 규격을 먼저 합의해 병렬 개발</span></div>
+              <div class="usecase-item"><span>🩺</span><span><strong>서비스 생존 확인(<code>/health</code>)</strong>과 버전 관리(<code>/api/v1</code>)가 필요한 모든 웹 API</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6차시 -->
+    <article class="chapter" id="ch6" style="--ch-color:#0891b2; --ch-soft:#ecfeff;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>6차시 · Lifespan & Async LangGraph API</span>
+          <h2>서버 켤 때 딱 1번 준비! lifespan & 실전 LangGraph API 연동</h2>
+          <p class="chapter-oneliner">서버 시작 시점에 4차시 Supervisor 그래프를 1회만 로드해 app.state에 담아두고 모든 요청이 빠르게 재사용합니다.</p>
+        </div>
+        <span class="file-pill">06_fastapi_supervisor_api.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_06.jpg', '6차시 4컷 웹툰')">
+          <img src="./images/comic_06.jpg" alt="6차시 lifespan과 LangGraph 비동기 API 연동 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node highlight">lifespan 시작<br><small>그래프 1회 로드</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">app.state 저장</span><span class="flow-arrow">→</span>
+              <span class="flow-node">POST /route</span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">await graph.ainvoke<br><small>실시간 AI 응답</small></span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">@asynccontextmanager</span>
+<span class="kw">async def</span> <span class="fn">lifespan</span>(app: FastAPI):
+    app.state.dispatch_graph = <span class="fn">_load_graph_builder</span>()()  <span class="cm"># 서버 켤 때 딱 1번!</span>
+    <span class="kw">yield</span>
+
+out = <span class="kw">await</span> request.app.state.dispatch_graph.<span class="fn">ainvoke</span>({...})</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 손님이 올 때마다 커피머신을 새로 조립하면 너무 느립니다. <strong><code>lifespan</code></strong>으로 서버가 켜질 때 AI 엔진을 <strong>단 1번만 준비</strong>해 두고, 매 웹 요청마다 <code>await ainvoke</code>로 빠르게 재사용합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">실서비스 요청</span><span><code>{"request_id": "REQ-101", "user_query": "지퍼가 고장 났어요"}</code></span></div>
+              <div class="chat-item"><span class="chat-badge ai">실시간 AI 응답</span><span><code>quality_team</code> · 상품품질팀 AI 담당자의 사과 및 검수 개선 안내 JSON 반환!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🌐</span><span><strong>실제 웹/모바일 고객센터·챗봇</strong>에 LangGraph 멀티 에이전트 백엔드 연결</span></div>
+              <div class="usecase-item"><span>⚡</span><span><strong>무거운 AI 그래프·DB 연결</strong>을 서버 시작 시 한 번만 초기화해 속도 최적화</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7차시 -->
+    <article class="chapter" id="ch7" style="--ch-color:#16a34a; --ch-soft:#f0fdf4;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>7차시 · Batch Simulator & Team Analytics</span>
+          <h2>여러 건을 한꺼번에 초고속 처리! asyncio.gather 일괄 시뮬레이터</h2>
+          <p class="chapter-oneliner">최대 20건의 문의를 동시 병렬 처리하고, 부서 분포·평균 확신도·Fallback 통계를 계산해 JSON 로그로 저장합니다.</p>
+        </div>
+        <span class="file-pill">07_fastapi_batch_simulator.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_07.jpg', '7차시 4컷 웹툰')">
+          <img src="./images/comic_07.jpg" alt="7차시 asyncio.gather 일괄 분배 시뮬레이터 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">문의 최대 20건<br><small>직접 입력 / 리뷰 로드</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">asyncio.gather<br><small>동시 병렬 실행</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">평균 확신도·부서 분포</span><span class="flow-arrow">→</span>
+              <span class="flow-node">요약 JSON 저장</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap">results = <span class="kw">await</span> asyncio.<span class="fn">gather</span>(*(_run_one(item) <span class="kw">for</span> item <span class="kw">in</span> payload.items))
+
+dist = dict(<span class="fn">Counter</span>(r.selected_team <span class="kw">for</span> r <span class="kw">in</span> results))
+avg_conf = round(sum(r.confidence <span class="kw">for</span> r <span class="kw">in</span> results) / len(results), <span class="num">3</span>)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 20건을 한 줄로 세워 기다리지 않고 <strong><code>asyncio.gather</code>로 동시에 출발</strong>시켜 처리 시간을 확 줄입니다. 끝나면 부서별 건수, 평균 확신도, Fallback 횟수를 성적표로 묶어 <code>logs/07_api_simulation_summary.json</code>에 남깁니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge user">일괄 호출</span><span><code>POST /api/v1/dispatch/simulate-shopping-sample?limit=8</code></span></div>
+              <div class="chat-item"><span class="chat-badge ai">통계 성적표</span><span>총 8건 · 평균 확신도 <code>0.91</code> · <code>quality_team: 4, delivery_team: 2 ...</code> + JSON 저장</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>📈</span><span><strong>배포 전 대량 품질 시뮬레이션</strong> — 실제 리뷰로 부서 편중·정확도 점검</span></div>
+              <div class="usecase-item"><span>🕒</span><span><strong>일간/주간 CS 대량 배치 분류</strong> 및 운영 통계 대시보드 자동 생성</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8차시 -->
+    <article class="chapter" id="ch8" style="--ch-color:#ea580c; --ch-soft:#fff7ed;">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker"><span class="dot"></span>8차시 · Negative Review Random Sampling Demo</span>
+          <h2>테스트용 불만 리뷰 20건 공정 추출! 랜덤 샘플링 미니 데모</h2>
+          <p class="chapter-oneliner">20만 건의 네이버 쇼핑 리뷰에서 별점 1~2점 & 15자 이상 불만만 걸러낸 뒤 무작위 20건을 추출합니다.</p>
+        </div>
+        <span class="file-pill">08_demo.py</span>
+      </div>
+      <div class="chapter-body">
+        <div class="comic-box" onclick="openLightbox('./images/comic_08.jpg', '8차시 4컷 웹툰')">
+          <img src="./images/comic_08.jpg" alt="8차시 불만 리뷰 랜덤 샘플링 미니 데모 4컷 웹툰" loading="lazy" />
+          <span class="zoom-hint">🔍 클릭해서 크게 보기</span>
+        </div>
+        <div class="info-stack">
+          <div class="block">
+            <h3 class="block-title">🔄 코드 흐름 한눈에 보기</h3>
+            <div class="flow-steps">
+              <span class="flow-node">리뷰 20만 건<br><small>naver_shopping.txt</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">조건 필터링<br><small>1~2점 &amp; 15자 이상</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node highlight">random.sample(20)<br><small>무작위 공정 추출</small></span><span class="flow-arrow">→</span>
+              <span class="flow-node">테스트 세트 출력</span>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">🔍 중요 코드 & 비전공자 통역</h3>
+<pre class="code-wrap"><span class="kw">if</span> len(parts) == <span class="num">2</span> <span class="kw">and</span> len(parts[<span class="num">1</span>].strip()) &gt;= <span class="num">15</span> <span class="kw">and</span> parts[<span class="num">0</span>] <span class="kw">in</span> (<span class="str">"1"</span>, <span class="str">"2"</span>):
+    bad_reviews.append(parts[<span class="num">1</span>].strip())
+
+random_bed_reviews_20 = random.<span class="fn">sample</span>(bad_reviews, <span class="num">20</span>)</pre>
+            <div class="plain-note">
+              <strong>쉬운 통역:</strong> 앞에서부터 20개만 자르면 편향되거나 "별로요" 같은 짧은 글만 뽑힐 수 있습니다. <strong>별점 1~2점 + 15자 이상</strong>으로 알맹이 있는 불만만 거른 뒤 제비뽑기(<code>random.sample</code>)로 20건을 공정하게 추출합니다.
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💬 실제 실행 예시</h3>
+            <div class="chat-list">
+              <div class="chat-item"><span class="chat-badge sys">필터 조건</span><span>평점 <code>1</code> 또는 <code>2</code>점 + 본문 길이 <code>15자 이상</code></span></div>
+              <div class="chat-item"><span class="chat-badge ai">추출 결과</span><span>실행할 때마다 새로 뽑히는 실제 고객 불만 리뷰 20건 리스트 출력!</span></div>
+            </div>
+          </div>
+          <div class="block">
+            <h3 class="block-title">💡 이 코드, 여기다 쓰면 딱 좋아요!</h3>
+            <div class="usecase-grid">
+              <div class="usecase-item"><span>🎲</span><span><strong>AI 분류기·라우터 품질 테스트</strong>용 공정한 샘플 데이터셋 빠르게 만들기</span></div>
+              <div class="usecase-item"><span>🔎</span><span><strong>대용량 로그·리뷰 파일</strong>에서 특정 조건(불만·오류)만 걸러 랜덤 점검할 때</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 치트시트 -->
+    <section class="cheatsheet" id="cheatsheet">
+      <h2>🎯 상황별 추천 치트시트 (오늘 배운 8가지, 언제 쓸까?)</h2>
+      <p>필요한 상황을 클릭하면 해당 차시 웹툰과 설명으로 바로 이동합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>해결하고 싶은 문제</th><th>추천 차시</th><th>핵심 이유</th><th>바로가기</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>단순 단어 규칙 분류가 왜 오분류되는지 검증할 때</td><td><strong>1차시</strong> · keyword_route</td><td>혼합 의도 문장에서 첫 if 조건의 한계를 직관 확인</td><td><a class="jump-link" href="#ch1" data-jump="0">1차시 보기</a></td></tr>
+            <tr><td>문맥을 읽고 부서·확신도·이유를 정해진 양식으로 받을 때</td><td><strong>2차시</strong> · RouteDecision</td><td>with_structured_output으로 안정적 구조화 출력</td><td><a class="jump-link" href="#ch2" data-jump="1">2차시 보기</a></td></tr>
+            <tr><td>공유 상태 업데이트와 다음 부서 이동을 한 번에 처리할 때</td><td><strong>3차시</strong> · Command 라우터</td><td>Command(goto, update)로 깔끔한 분기 제어</td><td><a class="jump-link" href="#ch3" data-jump="2">3차시 보기</a></td></tr>
+            <tr><td>애매한 문의를 억지 배정하지 않고 안전하게 우회할 때</td><td><strong>4차시</strong> · 임계값 0.90</td><td>확신도 미만 시 일반안내팀 Fallback + 비동기 AI 워커</td><td><a class="jump-link" href="#ch4" data-jump="3">4차시 보기</a></td></tr>
+            <tr><td>AI 연결 전 웹 API 규격과 무료 테스트 창구를 세울 때</td><td><strong>5차시</strong> · APIRouter 뼈대</td><td>Pydantic 입력 검증 + Swagger UI 무료 사전 점검</td><td><a class="jump-link" href="#ch5" data-jump="4">5차시 보기</a></td></tr>
+            <tr><td>LangGraph 그래프를 FastAPI 실서비스에 효율 연결할 때</td><td><strong>6차시</strong> · lifespan API</td><td>서버 시작 시 1회 초기화 후 app.state 재사용</td><td><a class="jump-link" href="#ch6" data-jump="5">6차시 보기</a></td></tr>
+            <tr><td>여러 건의 문의를 동시 처리하고 부서별 통계를 뽑을 때</td><td><strong>7차시</strong> · 일괄 시뮬레이터</td><td>asyncio.gather 병렬 실행 + 평균 확신도·분포 집계</td><td><a class="jump-link" href="#ch7" data-jump="6">7차시 보기</a></td></tr>
+            <tr><td>20만 건 리뷰에서 테스트용 불만 샘플만 공정 추출할 때</td><td><strong>8차시</strong> · 08_demo.py</td><td>1~2점·15자 이상 필터 + random.sample(20) 추출</td><td><a class="jump-link" href="#ch8" data-jump="7">8차시 보기</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>U3-supervisor_router_261217 · 비전공자를 위한 AI 카툰 복습 가이드 전체판 (오프라인 지원 HTML)</footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" type="button" aria-label="닫기">×</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const sections = ['ch1','ch2','ch3','ch4','ch5','ch6','ch7','ch8','cheatsheet'].map(id => document.getElementById(id));
+    const titles = ['1차시 키워드 한계','2차시 구조화 라우터','3차시 Command 제어','4차시 임계값 & AI워커','5차시 FastAPI 뼈대','6차시 lifespan 연동','7차시 일괄 시뮬레이터','8차시 불만 샘플링','🎯 활용 치트시트'];
+    const btnAll = document.getElementById('btnAll');
+    const btnSlide = document.getElementById('btnSlide');
+    const slideControls = document.getElementById('slideControls');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideStatus = document.getElementById('slideStatus');
+    const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+    let isSlideMode = false, currentIndex = 0;
+
+    function updateNavActive(idx) { navPills.forEach((p, i) => p.classList.toggle('active', i === idx)); }
+    function renderMode() {
+      btnAll.classList.toggle('active', !isSlideMode);
+      btnSlide.classList.toggle('active', isSlideMode);
+      slideControls.classList.toggle('visible', isSlideMode);
+      sections.forEach((sec, idx) => sec.classList.toggle('hidden-slide', isSlideMode && idx !== currentIndex));
+      if (isSlideMode) {
+        slideStatus.textContent = `${currentIndex + 1} / ${sections.length} · ${titles[currentIndex]}`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === sections.length - 1;
+        updateNavActive(currentIndex);
+      }
+    }
+    btnAll.addEventListener('click', () => { isSlideMode = false; renderMode(); });
+    btnSlide.addEventListener('click', () => { isSlideMode = true; renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); });
+    prevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderMode(); } });
+    nextBtn.addEventListener('click', () => { if (currentIndex < sections.length - 1) { currentIndex++; renderMode(); } });
+    navPills.forEach((pill, idx) => pill.addEventListener('click', (e) => {
+      currentIndex = idx; updateNavActive(idx);
+      if (isSlideMode) { e.preventDefault(); renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); }
+    }));
+    document.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', (e) => {
+      const idx = Number(el.getAttribute('data-jump')); currentIndex = idx; updateNavActive(idx);
+      if (isSlideMode) { e.preventDefault(); renderMode(); window.scrollTo({ top: slideControls.offsetTop - 120, behavior: 'smooth' }); }
+    }));
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox');
+      if (e.key === 'Escape' && lb.classList.contains('open')) { closeLightbox(); return; }
+      if (!isSlideMode) return;
+      if (e.key === 'ArrowRight' && currentIndex < sections.length - 1) { currentIndex++; renderMode(); }
+      else if (e.key === 'ArrowLeft' && currentIndex > 0) { currentIndex--; renderMode(); }
+    });
+    function openLightbox(src, alt) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxImg').alt = alt;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+  </script>
+</body>
+</html>
