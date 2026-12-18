@@ -13,7 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
-load_dotenv(Path(__file__).with_name(".env"), override=True)
+load_dotenv(override=True)
 
 
 def merge_agent_notes(left: list[dict[str, object]], right: list[dict[str, object]]) -> list[dict[str, object]]:
@@ -75,6 +75,7 @@ def build_collab_graph():
                     content=(
                         "너는 VoC 종합 보고서 작성 담당자다. 3개 팀의 병렬 분석 메모만 근거로 "
                         "경영진이 1분 안에 읽는 핵심 요약 4~5문장을 자연스러운 한국어로 작성하라."
+                        "마지막에 이번 주 우선 조치 TOP 2를 번호 목록으로 덧붙여라"
                     )
                 ),
                 HumanMessage(content=notes_text),
@@ -99,7 +100,7 @@ async def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError(".env 파일에 OPENAI_API_KEY가 비어 있습니다.")
 
-    reviews = load_low_star_reviews(limit=15)
+    reviews = load_low_star_reviews(limit=100)
     graph = build_collab_graph()
 
     started = time.perf_counter()
