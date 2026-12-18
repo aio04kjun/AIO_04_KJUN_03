@@ -66,7 +66,7 @@ def main() -> None:
     # [참여 미션] max_concurrency를 2 -> 5로 바꿔 총 소요 시간이 어떻게 줄어드는지 비교하세요.
     out = graph.invoke(
         {"task_ids": tasks, "results": [], "errors": [], "report": ""},
-        config={"max_concurrency": 2},
+        config={"max_concurrency": 5},
     )
     elapsed = time.perf_counter() - started
     print(f"\n총 소요 시간: {elapsed:.2f}초")
