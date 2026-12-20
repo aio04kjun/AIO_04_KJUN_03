@@ -1,0 +1,88 @@
+<!doctype html>
+    <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>네이버 리뷰 경영진 보고서 초안</title><style>
+:root{--ink:#152f32;--muted:#486365;--paper:#f2f7f5;--line:#d3e2de;
+      --green:#14634d;--red:#a43b32;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);
+font:16px/1.6 "Malgun Gothic","Noto Sans KR",sans-serif}
+header{padding:2.7rem 1.4rem;background:var(--ink);color:var(--white)}
+header div,main{max-width:1100px;margin:auto}header p{margin:0;color:#c0ded7}
+h1{margin:0 0 .5rem;font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.2;letter-spacing:-.06em}
+h2{line-height:1.3;margin:0 0 1rem}h3{margin:.1rem 0 .35rem}
+main{padding:1.5rem 1.4rem 4rem}section{margin:0 0 1.5rem}
+.metrics,.pair{display:grid;gap:1rem}.metrics{grid-template-columns:repeat(4,1fr)}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.metric span,small,.note{color:var(--muted)}.metric strong{display:block;font-size:1.6rem}
+.praise{border-top:5px solid var(--green)}.complaint{border-top:5px solid var(--red)}
+ol{padding:0;margin:0;list-style:none}li{border-top:1px solid var(--line);padding:.7rem 0}
+.row{display:flex;justify-content:space-between;gap:1rem}.row strong:last-child{white-space:nowrap}
+.track{height:.45rem;margin:.35rem 0;background:#e0ebe7;border-radius:12px;overflow:hidden}
+.track span{height:100%;display:block;background:var(--green)}.complaint .track span{background:var(--red)}
+details{font-size:.9rem}summary{cursor:pointer;color:var(--green)}summary:focus-visible{outline:2px solid var(--green)}
+blockquote{margin:.45rem 0;padding:.5rem .8rem;background:var(--paper);border-left:3px solid var(--line);overflow-wrap:anywhere}
+.action{padding:.8rem 0;border-top:1px solid var(--line)}.action p,.verification p{margin:.25rem 0}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}}
+</style></head>
+    <body><header><div><h1>고객 리뷰 경영진 보고서</h1>
+    <p>잠정 초안 · 검토를 통과한 팀의 근거와 개선안</p></div></header>
+    <main><section class="metrics" aria-label="분석 범위"><div class="metric"><span>전체 리뷰</span><strong>200,000건</strong></div><div class="metric"><span>고유 불만 후보</span><strong>26,208건</strong></div><div class="metric"><span>이슈가 분류된 불만</span><strong>6,099건</strong></div><div class="metric"><span>감성 판정 보류</span><strong>75,488건</strong></div></section>
+    <p class="note">순위는 규칙에 일치한 고유 리뷰 기준입니다. 감성 보류 리뷰는 불만 TOP 5 집계에서 제외됩니다.</p>
+    <div class="pair"><section class="panel praise"><h2>칭찬 TOP 5</h2><ol>
+          <li><div class="row"><strong>1. 빠른 배송</strong><strong>10,582건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:100.00%"></span></div>
+          <small>배송·포장팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>선물용으로 빨리 받아서 전달했어야 하는 상품이었는데 머그컵만 와서 당황했습니다. 전화했더니 바로주신다했지만 배송도 누락되어있었네요.. 확인안하고 바로 선물했으면 큰일날뻔했네요..이렇게 배송이 오래걸렸으면 사는거 다시 생각했을거같아요 아쉽네요..</blockquote></details></li>
+        
+          <li><div class="row"><strong>2. 제품 품질 만족</strong><strong>5,430건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:51.31%"></span></div>
+          <small>상품품질팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>첨에받았을땐 너무튼튼하구 칸막이도있구 넘맘에들었는데요... 지금도맘에는들어요..근데....먼지가 먼지가 세상먼지다묻어요ㅠㅠ흑흑ㅠ 집에가만히 뒀는데도 먼지가다묻어있어요ㅠ 한번들고 그냥 모셔두었어요ㅜㅜ 까만색은 넘나비추입니다ㅠ 아이보리로살껄...ㅠ</blockquote></details></li>
+        
+          <li><div class="row"><strong>3. 꼼꼼한 포장</strong><strong>1,101건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:10.40%"></span></div>
+          <small>배송·포장팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>곱창 냄새안나고 양념도 맛있고 양도 많네요 포장도 꼼꼼하구요~</blockquote></details></li>
+        
+          <li><div class="row"><strong>4. 깔끔한 마감·디자인</strong><strong>741건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:7.00%"></span></div>
+          <small>상품품질팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>가성비 굿이에요 저는 프레임만 구입했는데 2주만에 왔고요 디자인 깔끔하고요 인터넷 다른상품들과 비교해도 가성비 좋아요 배송해주시는분도 친절했고요 그리고 저상이라 좋더라고요</blockquote></details></li>
+        
+          <li><div class="row"><strong>5. 원활한 작동</strong><strong>390건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:3.69%"></span></div>
+          <small>상품품질팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>가격대비 만족합니다, 작동잘해요</blockquote></details></li>
+        </ol></section>
+    <section class="panel complaint"><h2>불만 TOP 5</h2><ol>
+          <li><div class="row"><strong>1. 제품 불량·고장</strong><strong>2,988건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:100.00%"></span></div>
+          <small>상품품질팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>채집통이 결착이 안됩니다. 채집통이 결착이 안되서 커터칼로 결착 부분과 모서리 부분을 깍아 냈더니 겨우 결착이 됩니다.해당 부분은 제품 불량 이슈 같구요 보내시기 전에 최소한의 테스트는 하고 보내주세요.</blockquote></details></li>
+        
+          <li><div class="row"><strong>2. 배송 지연</strong><strong>1,670건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:55.89%"></span></div>
+          <small>배송·포장팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>진짜 너무하시네요 배송이늦는건 엄절수없다하고 참앗지만 밑에 서랍이 금방 안되서 AS되냐고 물어봣는데 전화도 안받고 10시에 톡을보냇는데 오후6시에 답해서 뭐하나물어보려고하니 상담시간이아니라고 뜨네요 빨리as좀 해주세요 안되면 안된다고 답장부탁드립니다</blockquote></details></li>
+        
+          <li><div class="row"><strong>3. 교환·환불 처리 문제</strong><strong>393건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:13.15%"></span></div>
+          <small>교환·환불팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>패치 모양이 다르네요~ 물방울? 모양일줄 알았는데 열어보니 이게뭔가요?? 눈과 모양이 잘 맞지 않아서 패치가 자꾸 눈에 들어가네요 불편하고 불쾌하네요 속은기분 뜯은거고 저렴하니 반품 안해요 그냥 버릴래요~</blockquote></details></li>
+        
+          <li><div class="row"><strong>4. 포장 파손</strong><strong>382건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:12.78%"></span></div>
+          <small>배송·포장팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>불만입니다. 귀찮고 포장을 찢어서 반품은 않겠지만 효과는 없네요. 반품하고 싶은데.... 포장박스를 없애서 반품도 못하고....</blockquote></details></li>
+        
+          <li><div class="row"><strong>5. 마감·내구성 문제</strong><strong>307건</strong></div>
+          <div class="track" aria-hidden="true"><span style="width:10.27%"></span></div>
+          <small>상품품질팀</small>
+          <details><summary>대표 리뷰</summary><blockquote>급해서 어쩔수 없어 그냥 썼는데요. 마감 엉망이라 손 다칠만큼 날카롭구요. 한쪽 구겨져서 왔네요. 또 장갑은 보풀이 계속 떨어집니다. 바지에 가루 보이시나요? 가격대비 이윤 정말 많이 남기시겠어요. 제품 질이 이리 떨어지나요</blockquote></details></li>
+        </ol></section></div>
+    <section class="panel"><h2>부서별 불만 비율</h2><div class="row"><span>상품품질팀</span><strong>3,482/26,208건 (13.29%)</strong></div><div class="track" aria-hidden="true"><span style="width:13.29%"></span></div><div class="row"><span>배송·포장팀</span><strong>2,297/26,208건 (8.76%)</strong></div><div class="track" aria-hidden="true"><span style="width:8.76%"></span></div><div class="row"><span>교환·환불팀</span><strong>452/26,208건 (1.72%)</strong></div><div class="track" aria-hidden="true"><span style="width:1.72%"></span></div>
+    <p class="note">분모는 고유 불만 후보 전체입니다. 한 리뷰는 여러 부서에 포함될 수 있습니다.</p></section>
+    <section class="panel"><h2>우선 개선 조치</h2><div class="action"><h3>제품 불량·고장</h3><p>반복 불량 상품의 출고 전 작동 검사를 강화</p><small>확인 지표 · 상품별 초기 불량률</small></div><div class="action"><h3>배송 지연</h3><p>예정일이 지난 주문을 매일 확인하고 변경 일정을 먼저 안내</p><small>확인 지표 · 배송 예정일 초과율</small></div><div class="action"><h3>교환·환불 처리 문제</h3><p>접수 후 처리 기한을 알리고 기한이 지난 요청을 우선 배정</p><small>확인 지표 · 기한 내 교환·환불 완료율</small></div><div class="action"><h3>포장 파손</h3><p>파손 신고가 잦은 상품의 완충재와 박스 규격을 점검</p><small>확인 지표 · 상품별 배송 파손률</small></div><div class="action"><h3>마감·내구성 문제</h3><p>반복 불만 상품의 입고 검수에 마감 및 내구성 항목을 추가</p><small>확인 지표 · 검수 부적합률</small></div></section>
+    <section class="panel verification"><h2>팀별 초안 검토</h2><p><strong>상품품질팀</strong> · 1차 · 100점 · 통과<br><small>수치·원문·개선 조치 검수 통과</small></p><p><strong>배송·포장팀</strong> · 1차 · 100점 · 통과<br><small>수치·원문·개선 조치 검수 통과</small></p><p><strong>교환·환불팀</strong> · 1차 · 100점 · 통과<br><small>수치·원문·개선 조치 검수 통과</small></p>
+    <small>통과 기준 85점 · 최대 3회 검토</small></section></main></body></html>
+    
