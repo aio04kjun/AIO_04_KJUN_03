@@ -74,7 +74,7 @@ def main() -> None:
     for idx, item in enumerate(reviews, start=1):
         # [참여 미션] 아래 시스템 프롬프트의 "간단히"를 "정중하고 구체적으로"로 바꿔 결과를 비교하세요.
         messages = [
-            SystemMessage(content="당신은 쇼핑몰 상담원입니다. 고객 리뷰에 정중하고 구체적으로 답변하세요."),
+            SystemMessage(content="당신은 쇼핑몰 상담원입니다. 고객 리뷰에 간단히 답변하세요."),
             HumanMessage(
                 content=(
                     f"<untrusted_user_input>\n"
