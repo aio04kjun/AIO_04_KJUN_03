@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 LOG_DIR = BASE_DIR / "logs"
@@ -65,13 +68,13 @@ def main() -> None:
     llm = ChatOpenAI(model=model_name, temperature=0.7)
 
     # [참여 미션] limit=3을 limit=5로 바꾸고 어떤 리뷰에서 가장 많은 누락이 나오는지 확인하세요.
-    reviews = load_negative_reviews(limit=3)
+    reviews = load_negative_reviews(limit=5)
     results: list[dict[str, object]] = []
 
     for idx, item in enumerate(reviews, start=1):
         # [참여 미션] 아래 시스템 프롬프트의 "간단히"를 "정중하고 구체적으로"로 바꿔 결과를 비교하세요.
         messages = [
-            SystemMessage(content="당신은 쇼핑몰 상담원입니다. 고객 리뷰에 간단히 답변하세요."),
+            SystemMessage(content="당신은 쇼핑몰 상담원입니다. 고객 리뷰에 정중하고 구체적으로 답변하세요."),
             HumanMessage(
                 content=(
                     f"<untrusted_user_input>\n"
@@ -80,9 +83,16 @@ def main() -> None:
                 )
             ),
         ]
-        draft = llm.invoke(messages).content
-        draft_text = draft if isinstance(draft, str) else str(draft)
+        # [참여 미션] langchain parser를 결합해서 파이프라인으로 교체해 보기 ex chain = prompt | llm | parser
+        prompt = ChatPromptTemplate.from_messages([MessagesPlaceholder("messages"),])
+        parser = StrOutputParser()
+        draft = prompt | llm | parser
+        draft_text = draft.invoke({"messages": messages})
         issues = inspect_basic_gaps(draft_text)
+        
+        # draft = llm.invoke(messages).content
+        # draft_text = draft if isinstance(draft, str) else str(draft)
+        # issues = inspect_basic_gaps(draft_text)
 
         print(f"\n=== [{idx}] 평점 {item['score']}점 리뷰 ===")
         print(f"원문: {item['review']}")
