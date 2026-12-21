@@ -1,13 +1,9 @@
 {
-  "accuracy_score": 20,
-  "empathy_score": 15,
-  "policy_score": 10,
-  "passed": false,
-  "rejection_reasons": [
-    "고객이 지적한 '밑에층에 말도없이 놔두고 가는' 문제를 명확히 반영하지 않음",
-    "진정성 있는 사과 표현이 부족하고 구체성이 없음",
-    "환불이나 보상 관련 안내가 전혀 없어 정책 안내 미흡"
-  ],
-  "revision_instructions": "고객이 배송 문제 중에서도 '밑에층에 말도 없이 놔두고 간 점'을 정확히 인지하고 이에 대해 구체적으로 사과하세요. 또한, 문제 해결을 위해 고객에게 추가 확인이나 문의 절차를 안내하는 내용을 포함해 주세요.",
-  "total_score": 45
+  "accuracy_score": 30,
+  "empathy_score": 25,
+  "policy_score": 30,
+  "passed": true,
+  "rejection_reasons": [],
+  "revision_instructions": "",
+  "total_score": 85
 }

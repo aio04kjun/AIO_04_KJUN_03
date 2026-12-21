@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(override=True)
 
 
 class ReviewResult(BaseModel):

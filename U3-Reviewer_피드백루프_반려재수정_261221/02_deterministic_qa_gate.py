@@ -32,7 +32,7 @@ class RuleCheckResult:
 
 def evaluate_draft_rules(
     draft: str,
-    min_chars: int = 70,
+    min_chars: int = 100,
     max_chars: int = 350,
     pass_score: int = 80,
 ) -> RuleCheckResult:
