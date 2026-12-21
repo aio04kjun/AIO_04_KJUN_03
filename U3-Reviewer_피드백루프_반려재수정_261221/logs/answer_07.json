@@ -1,0 +1,50 @@
+[
+  {
+    "source": "naver_shopping",
+    "status": "approved",
+    "attempts": 1,
+    "llm_review_calls": 1,
+    "best_score": 95,
+    "best_draft": "불편을 드려 죄송합니다. 택배가 고객님 의도와 다르게 전달된 점 확인 후, 배송사에 정확한 경위를 문의하겠습니다. 빠른 해결을 위해 고객님께서도 주문번호와 상세 상황을 알려주시면 감사하겠습니다."
+  },
+  {
+    "source": "naver_shopping",
+    "status": "approved",
+    "attempts": 1,
+    "llm_review_calls": 1,
+    "best_score": 95,
+    "best_draft": "소중한 선물 준비에 불편을 드려 죄송합니다. 배송 누락과 지연 상황을 확인하여 정확한 조치를 취할 수 있도록 주문 내역을 다시 한번 점검하겠습니다. 빠른 해결을 위해 고객님께 개별 연락드리겠습니다. 앞으로 더 꼼꼼한 배송 관리로 신뢰를 드리도록 노력하겠습니다."
+  },
+  {
+    "source": "naver_shopping",
+    "status": "approved",
+    "attempts": 1,
+    "llm_review_calls": 1,
+    "best_score": 90,
+    "best_draft": "소중한 의견 감사드립니다. 계란 뒤집기 불편함과 코팅 문제로 불편을 겪으신 점 죄송합니다. 제품 상태와 사용 환경을 확인해보시고, 추가 문의나 교환·환불 관련 도움 필요하시면 언제든지 고객센터로 연락 부탁드립니다."
+  },
+  {
+    "source": "nsmc_movie",
+    "status": "approved",
+    "attempts": 1,
+    "llm_review_calls": 1,
+    "best_score": 90,
+    "best_draft": "고객님의 소중한 의견에 감사드립니다. 평점은 개인의 주관적인 평가가 반영되기에 차이가 있을 수 있습니다. 혹시 특정 영화나 서비스에 대해 불편하신 점이 있으시면 자세히 알려주시면 확인 후 안내드리겠습니다."
+  },
+  {
+    "source": "nsmc_movie",
+    "status": "approved",
+    "attempts": 2,
+    "llm_review_calls": 1,
+    "best_score": 90,
+    "best_draft": "고객님, 소중한 의견 감사드립니다. 기대에 미치지 못해 실망을 드린 점 진심으로 죄송합니다. 작품에 대한 평가는 개인차가 있을 수 있으니, 앞으로도 다양한 콘텐츠를 통해 만족을 드릴 수 있도록 노력하겠습니다. 추가 문의 사항이 있으시면 언제든지 연락 부탁드립니다."
+  },
+  {
+    "source": "nsmc_movie",
+    "status": "approved",
+    "attempts": 1,
+    "llm_review_calls": 1,
+    "best_score": 90,
+    "best_draft": "고객님, 소중한 의견 감사드립니다. 3D 상영으로 인해 불편을 드린 점 진심으로 사과드리며, 해당 상영 방식은 영화사와 협의하여 결정된 부분임을 양해 부탁드립니다. 앞으로 더 나은 관람 환경을 제공할 수 있도록 노력하겠습니다. 추가 문의가 있으시면 언제든지 연락 주세요."
+  }
+]
