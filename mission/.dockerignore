@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!rules.yaml
+!pii_graph.py
+!audit_store.py
+!api.py
+!Dockerfile
+!.dockerignore

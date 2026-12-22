@@ -1,0 +1,32 @@
+# 규칙 기반 PII 탐지 및 문서 보안 검수 정책
+doc_types:
+  - notice
+  - cs_reply
+  - log
+  - confidential
+
+# 자동 마스킹이 허용되는 문서 유형 (confidential은 마스킹 없이 즉시 격리)
+auto_maskable_doc_types:
+  - notice
+  - cs_reply
+  - log
+
+# 포함 시 자동 마스킹하지 않고 즉시 보안팀으로 격리(quarantined)할 기밀 키워드
+secret_keywords:
+  - 대외비
+  - 극비
+  - API_SECRET
+  - PRIVATE_KEY
+  - 비밀번호=
+
+# 고위험 PII 항목 (탐지 시 risk_level = high)
+high_risk_pii:
+  - rrn
+  - card
+
+# 정규표현식 기반 PII 탐지 패턴
+pii_patterns:
+  rrn: '\b(\d{6})-([1-4])\d{6}\b'
+  phone: '\b(01[016789])-(\d{3,4})-(\d{4})\b'
+  card: '\b\d{4}-\d{4}-\d{4}-(\d{4})\b'
+  email: '\b([A-Za-z0-9._%+-]{1,2})[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b'
