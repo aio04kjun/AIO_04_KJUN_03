@@ -81,7 +81,7 @@ docker rm pii-guard
 
 ## 5. Docker Hub 배포 및 이미지 다운로드·실행 명령어
 
-로컬 검증 완료 후 `<DOCKERHUB_USERNAME>`을 본인의 Docker Hub 계정 ID로 바꿔 실행합니다.
+배포된 저장소: `https://hub.docker.com/r/bykjun/pii-guard-api`
 
 ### (1) Docker Hub 로그인 및 이미지 푸시(배포)
 ```powershell
@@ -89,25 +89,25 @@ docker rm pii-guard
 docker login
 
 # 2) 로컬 이미지에 Docker Hub 저장소 태그 부여
-docker tag pii-guard-api:1.0 <DOCKERHUB_USERNAME>/pii-guard-api:1.0
-docker tag pii-guard-api:1.0 <DOCKERHUB_USERNAME>/pii-guard-api:latest
+docker tag pii-guard-api:1.0 bykjun/pii-guard-api:1.0
+docker tag pii-guard-api:1.0 bykjun/pii-guard-api:latest
 
 # 3) Docker Hub에 이미지 업로드 (Push)
-docker push <DOCKERHUB_USERNAME>/pii-guard-api:1.0
-docker push <DOCKERHUB_USERNAME>/pii-guard-api:latest
+docker push bykjun/pii-guard-api:1.0
+docker push bykjun/pii-guard-api:latest
 ```
 
 ### (2) 다른 PC 또는 환경에서 이미지 다운로드(Pull) 및 컨테이너 실행
 ```powershell
 # 1) Docker Hub에서 이미지 다운로드
-docker pull <DOCKERHUB_USERNAME>/pii-guard-api:1.0
+docker pull bykjun/pii-guard-api:1.0
 
 # 2) 다운로드한 이미지로 컨테이너 실행
-docker run -d --name pii-guard-prod -p 8000:8000 <DOCKERHUB_USERNAME>/pii-guard-api:1.0
+docker run -d --name pii-guard-prod -p 8000:8000 bykjun/pii-guard-api:1.0
 
 # 3) 정상 동작 확인
 curl.exe http://127.0.0.1:8000/health
-# 브라우저에서 http://127.0.0.1:8000/docs 접속하여 Swagger UI 테스트
+# 브라우저에서 http://127.0.0.1:8000/ (Liquid Glass UI) 또는 http://127.0.0.1:8000/docs (Swagger UI) 접속
 
 # 4) 실행 로그 확인 및 종료/정리
 docker logs -f pii-guard-prod

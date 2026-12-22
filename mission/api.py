@@ -1,12 +1,15 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Body, FastAPI, Query
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from audit_store import init_db, list_audits, record_audit
 from pii_graph import RULES, run_security_review
+
+STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 @asynccontextmanager
@@ -133,7 +136,7 @@ INSPECT_EXAMPLES = {
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse(url="/docs")
+    return FileResponse(STATIC_INDEX)
 
 
 @app.get("/health", summary="서비스 상태 확인")

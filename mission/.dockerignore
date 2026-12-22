@@ -4,5 +4,7 @@
 !pii_graph.py
 !audit_store.py
 !api.py
+!static/
+!static/index.html
 !Dockerfile
 !.dockerignore

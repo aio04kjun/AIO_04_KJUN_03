@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PII Guard — Liquid Glass Security</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --mesh-1: rgba(0, 122, 255, 0.22);
+      --mesh-2: rgba(52, 199, 89, 0.18);
+      --mesh-3: rgba(175, 82, 222, 0.16);
+      --mesh-4: rgba(90, 200, 250, 0.2);
+
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.32));
+      --glass-chrome: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.36));
+      --glass-sheet: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+      --glass-tile: rgba(255, 255, 255, 0.56);
+      --glass-input: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-border-subtle: rgba(15, 23, 42, 0.08);
+      --glass-rim: inset 0 1px 1.5px rgba(255, 255, 255, 0.92),
+                   inset 0 -1px 1.5px rgba(15, 23, 42, 0.06);
+      --glass-rim-strong: inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+                          inset 0 -1px 2px rgba(15, 23, 42, 0.08);
+      --glint-color: rgba(255, 255, 255, 0.52);
+
+      --segment-bg: rgba(118, 118, 128, 0.13);
+      --segment-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.52));
+
+      --surface-solid: #ffffff;
+      --text: #141417;
+      --text-secondary: #515158;
+      --text-tertiary: #767680;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 36px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 28px 72px rgba(15, 23, 42, 0.2), 0 6px 20px rgba(15, 23, 42, 0.08);
+
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-soft: rgba(0, 113, 227, 0.14);
+      --green: #1b7f36;
+      --green-bright: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.17);
+      --amber: #a84b00;
+      --amber-bright: #ff9f0a;
+      --amber-soft: rgba(255, 159, 10, 0.18);
+      --red: #c90014;
+      --red-bright: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.15);
+      --scrim: rgba(15, 23, 42, 0.22);
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #05070c;
+      --mesh-1: rgba(10, 132, 255, 0.28);
+      --mesh-2: rgba(48, 209, 88, 0.18);
+      --mesh-3: rgba(191, 90, 242, 0.22);
+      --mesh-4: rgba(100, 210, 255, 0.16);
+
+      --glass-bg: linear-gradient(145deg, rgba(44, 46, 54, 0.56), rgba(24, 26, 32, 0.34));
+      --glass-chrome: linear-gradient(135deg, rgba(48, 50, 58, 0.66), rgba(26, 28, 34, 0.44));
+      --glass-sheet: linear-gradient(155deg, rgba(38, 40, 48, 0.78), rgba(22, 24, 30, 0.62));
+      --glass-tile: rgba(255, 255, 255, 0.06);
+      --glass-input: rgba(18, 20, 26, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-border-subtle: rgba(255, 255, 255, 0.1);
+      --glass-rim: inset 0 1px 1px rgba(255, 255, 255, 0.28),
+                   inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --glass-rim-strong: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.34),
+                          inset 0 -1px 2px rgba(0, 0, 0, 0.45);
+      --glint-color: rgba(255, 255, 255, 0.14);
+
+      --segment-bg: rgba(255, 255, 255, 0.08);
+      --segment-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+
+      --surface-solid: #16181f;
+      --text: #f5f5f7;
+      --text-secondary: #b0b3bd;
+      --text-tertiary: #8a8e99;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 16px 42px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.72);
+
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --accent-soft: rgba(10, 132, 255, 0.22);
+      --green: #30d158;
+      --green-bright: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.2);
+      --amber: #ffd60a;
+      --amber-bright: #ff9f0a;
+      --amber-soft: rgba(255, 159, 10, 0.22);
+      --red: #ff6961;
+      --red-bright: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.22);
+      --scrim: rgba(0, 0, 0, 0.52);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font: 100%/1.5 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 300ms ease, color 300ms ease;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Refractive Mesh Canvas */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(720px 540px at 12% 8%, var(--mesh-1), transparent 62%),
+        radial-gradient(640px 520px at 88% 12%, var(--mesh-3), transparent 60%),
+        radial-gradient(680px 520px at 78% 85%, var(--mesh-2), transparent 62%),
+        radial-gradient(560px 460px at 18% 82%, var(--mesh-4), transparent 60%),
+        var(--bg);
+    }
+
+    /* Floating Capsule Liquid Glass Navbar */
+    .navbar-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      padding: 0 1.25rem;
+      pointer-events: none;
+    }
+
+    .navbar {
+      pointer-events: auto;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.55rem 0.85rem 0.55rem 0.95rem;
+      border-radius: 999px;
+      background: var(--glass-chrome);
+      backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+      -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim-strong), var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #0a84ff, #5e5ce6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.55), 0 4px 14px rgba(0, 113, 227, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px var(--green-bright);
+    }
+
+    .status-dot.offline {
+      background: var(--red-bright);
+      box-shadow: 0 0 8px var(--red-bright);
+    }
+
+    /* Liquid Glass Buttons (§1 instant pointer-down feedback) */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 100ms ease-out, background-color 160ms ease, box-shadow 180ms ease, border-color 160ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-glass {
+      background: var(--glass-tile);
+      color: var(--text);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-rim), var(--shadow-sm);
+    }
+
+    .btn-glass:hover {
+      background: var(--glass-input);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #1b8cff, #0066d6);
+      color: #ffffff;
+      padding: 0.72rem 1.45rem;
+      font-size: 0.92rem;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.48), 0 8px 22px rgba(0, 113, 227, 0.34);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #2b95ff, #0071e3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.1rem 1.25rem 4rem;
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
+      transform-origin: center top;
+    }
+
+    .page-shell.receded {
+      transform: scale(0.972);
+      filter: brightness(0.94);
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 1.65rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      margin-bottom: 0.65rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.8rem, 3.3vw, 2.6rem);
+      font-weight: 750;
+      line-height: 1.1;
+      letter-spacing: -0.032em;
+      font-optical-sizing: auto;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.97rem;
+      max-width: 66ch;
+    }
+
+    /* Liquid Glass Card with Dynamic Pointer Glint */
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(200%) brightness(1.03);
+      -webkit-backdrop-filter: blur(26px) saturate(200%) brightness(1.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-rim-strong), var(--shadow-md);
+      padding: 1.4rem;
+      transition: box-shadow 260ms ease, border-color 260ms ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 0%),
+        var(--glint-color),
+        transparent 58%
+      );
+      transition: opacity 240ms ease;
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    .glass-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card.tint-approved {
+      box-shadow: var(--glass-rim-strong), 0 14px 40px rgba(52, 199, 89, 0.14), var(--shadow-md);
+    }
+
+    .glass-card.tint-quarantined {
+      box-shadow: var(--glass-rim-strong), 0 14px 40px rgba(255, 59, 48, 0.15), var(--shadow-md);
+    }
+
+    .pipeline-card {
+      margin-bottom: 1.25rem;
+      padding: 1.15rem 1.4rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Pipeline Nodes */
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .node-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+      padding: 0.72rem 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+    }
+
+    .node-pill .node-step {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+    }
+
+    .node-pill .node-name {
+      font-size: 0.88rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .node-pill .node-meta {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .node-pill.active {
+      border-color: rgba(0, 113, 227, 0.55);
+      box-shadow: var(--glass-rim), 0 0 0 3px var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .node-pill.state-approved {
+      border-color: rgba(52, 199, 89, 0.6);
+      background: var(--green-soft);
+      box-shadow: var(--glass-rim), 0 6px 18px var(--green-soft);
+    }
+
+    .node-pill.state-masking {
+      border-color: rgba(255, 159, 10, 0.65);
+      background: var(--amber-soft);
+      box-shadow: var(--glass-rim), 0 6px 18px var(--amber-soft);
+    }
+
+    .node-pill.state-quarantined {
+      border-color: rgba(255, 59, 48, 0.6);
+      background: var(--red-soft);
+      box-shadow: var(--glass-rim), 0 6px 18px var(--red-soft);
+    }
+
+    /* Two-column Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    /* Liquid Glass Lens Segmented Control */
+    .control-group {
+      margin-bottom: 1.05rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 650;
+      margin-bottom: 0.45rem;
+      color: var(--text);
+    }
+
+    .control-hint {
+      font-size: 0.74rem;
+      font-weight: 450;
+      color: var(--text-secondary);
+    }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--segment-bg);
+      border: 1px solid var(--glass-border-subtle);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      user-select: none;
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      bottom: 4px;
+      border-radius: 999px;
+      background: var(--segment-lens);
+      backdrop-filter: blur(12px) saturate(200%);
+      -webkit-backdrop-filter: blur(12px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim-strong), 0 3px 10px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+      will-change: transform, width;
+    }
+
+    .segmented button {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 550;
+      padding: 0.46rem 0.4rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .segmented button[aria-checked="true"] {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Preset Glass Chips */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-tile);
+      box-shadow: var(--glass-rim);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 550;
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 90ms ease-out, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      background: var(--glass-input);
+      border-color: var(--accent);
+    }
+
+    .chip:active {
+      transform: scale(0.94);
+    }
+
+    /* High-Contrast Legible Input / Output Areas */
+    .editor-box {
+      width: 100%;
+      min-height: 168px;
+      resize: vertical;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-input);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      padding: 0.9rem 1rem;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .editor-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px var(--accent-soft);
+    }
+
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .char-meta {
+      font-size: 0.76rem;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-error {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--red);
+      display: none;
+    }
+
+    .inline-error.visible {
+      display: block;
+    }
+
+    /* Verdict Banner */
+    .verdict-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      margin-bottom: 1rem;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+
+    .verdict-banner.approved {
+      background: var(--green-soft);
+      border-color: rgba(52, 199, 89, 0.45);
+    }
+
+    .verdict-banner.quarantined {
+      background: var(--red-soft);
+      border-color: rgba(255, 59, 48, 0.45);
+    }
+
+    .verdict-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .verdict-banner.approved .verdict-title { color: var(--green); }
+    .verdict-banner.quarantined .verdict-title { color: var(--red); }
+
+    .verdict-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.1rem;
+    }
+
+    .risk-badge {
+      font-size: 0.71rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      white-space: nowrap;
+    }
+
+    .risk-badge.low { color: var(--green); }
+    .risk-badge.medium { color: var(--amber); }
+    .risk-badge.high { color: var(--red); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-tile {
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.85rem;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-value {
+      font-size: 1.38rem;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .findings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      min-height: 28px;
+    }
+
+    .finding-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.62rem;
+      border-radius: 999px;
+      background: var(--red-soft);
+      border: 1px solid rgba(255, 59, 48, 0.28);
+      color: var(--red);
+      font-weight: 650;
+    }
+
+    .finding-tag.clean {
+      background: var(--green-soft);
+      border-color: rgba(52, 199, 89, 0.28);
+      color: var(--green);
+      font-family: var(--font-sans);
+    }
+
+    .output-box {
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      font-size: 0.92rem;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 112px;
+    }
+
+    .masked-token {
+      display: inline-block;
+      padding: 0.04rem 0.4rem;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 113, 227, 0.25);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 650;
+    }
+
+    /* Draggable Liquid Glass Audit Sheet */
+    .sheet-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .sheet-scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .audit-sheet {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(440px, calc(100vw - 28px));
+      z-index: 70;
+      background: var(--glass-sheet);
+      backdrop-filter: blur(36px) saturate(220%) brightness(1.04);
+      -webkit-backdrop-filter: blur(36px) saturate(220%) brightness(1.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--glass-rim-strong), var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(115%, 0, 0);
+      touch-action: pan-y;
+      will-change: transform;
+    }
+
+    .sheet-handle-bar {
+      padding: 0.95rem 1.2rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--glass-border-subtle);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .sheet-handle-bar:active {
+      cursor: grabbing;
+    }
+
+    .sheet-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.95rem 1.2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .audit-item {
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .audit-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .audit-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.58rem;
+      border-radius: 999px;
+    }
+
+    .audit-status.approved { background: var(--green-soft); color: var(--green); }
+    .audit-status.quarantined { background: var(--red-soft); color: var(--red); }
+
+    .audit-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* Liquid Glass Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 90;
+      transform: translate3d(-50%, 24px, 0) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--glass-chrome);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim-strong), var(--shadow-md);
+      color: var(--text);
+      padding: 0.58rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* Responsive */
+    @media (max-width: 880px) {
+      .navbar { border-radius: 24px; flex-wrap: wrap; }
+      .workbench { grid-template-columns: 1fr; }
+      .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Accessibility & Reduced Preferences (§14) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .glass-card::before { display: none; }
+      .page-shell.receded { transform: none; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .navbar, .glass-card, .audit-sheet, .segmented-thumb, .toast {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--surface-solid) !important;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root { --glass-border: rgba(0, 0, 0, 0.4); }
+      [data-theme="dark"] { --glass-border: rgba(255, 255, 255, 0.42); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- Floating Capsule Liquid Glass Bar -->
+  <div class="navbar-wrap">
+    <header class="navbar">
+      <a class="brand" href="/">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PII Guard</div>
+          <div class="brand-sub">Liquid Glass · LangGraph</div>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="status-pill" id="healthPill" title="API 서버 연결 상태">
+          <span class="status-dot" id="healthDot"></span>
+          <span id="healthText">연결 확인 중…</span>
+        </div>
+        <button type="button" class="btn btn-glass" id="openAuditBtn">감사 이력</button>
+        <a class="btn btn-glass" href="/docs" target="_blank" rel="noopener">Swagger API</a>
+        <button type="button" class="btn btn-glass" id="themeToggle" aria-label="화면 테마 전환">다크</button>
+      </div>
+    </header>
+  </div>
+
+  <main class="page-shell" id="pageShell">
+    <section class="hero">
+      <div class="hero-eyebrow">Deterministic LangGraph · Liquid Glass</div>
+      <h1>문서 보안 검수 &amp; 자동 마스킹</h1>
+      <p>개인정보(주민번호·전화번호·카드번호·이메일)와 기밀 키워드를 규칙 기반으로 탐지하고, 자동 마스킹 후 재검증 또는 보안 격리 상태를 실시간으로 시각화합니다.</p>
+    </section>
+
+    <!-- LangGraph Node Visualizer -->
+    <section class="glass-card pipeline-card" aria-label="LangGraph 상태 파이프라인">
+      <div class="section-header">
+        <span class="section-label">LangGraph State Flow</span>
+        <span class="control-hint" id="flowSummary">문서를 입력하고 검수를 실행하세요</span>
+      </div>
+      <div class="pipeline-track" id="pipelineTrack">
+        <div class="node-pill" data-node="classify">
+          <span class="node-step">Node 01</span>
+          <span class="node-name">classify</span>
+          <span class="node-meta">문서 등급 분류</span>
+        </div>
+        <div class="node-pill" data-node="inspect">
+          <span class="node-step">Node 02</span>
+          <span class="node-name">inspect</span>
+          <span class="node-meta">PII·기밀 규칙 검사</span>
+        </div>
+        <div class="node-pill" data-node="mask">
+          <span class="node-step">Node 03</span>
+          <span class="node-name">mask</span>
+          <span class="node-meta">자동 마스킹 루프</span>
+        </div>
+        <div class="node-pill" data-node="approved">
+          <span class="node-step">End · Safe</span>
+          <span class="node-name">approved</span>
+          <span class="node-meta">검수 승인</span>
+        </div>
+        <div class="node-pill" data-node="quarantined">
+          <span class="node-step">End · Hold</span>
+          <span class="node-name">quarantined</span>
+          <span class="node-meta">보안팀 격리</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workbench -->
+    <section class="workbench">
+      <!-- Input Card -->
+      <div class="glass-card">
+        <div class="section-header">
+          <span class="section-label">검수 요청 입력</span>
+          <span class="control-hint">예제를 눌러 바로 테스트</span>
+        </div>
+
+        <div class="preset-row" id="presetRow">
+          <button type="button" class="chip" data-preset="mask">전화·이메일 자동 마스킹</button>
+          <button type="button" class="chip" data-preset="high">주민번호·카드 로그</button>
+          <button type="button" class="chip" data-preset="clean">정상 공지 (즉시 승인)</button>
+          <button type="button" class="chip" data-preset="secret">기밀 키워드 격리</button>
+          <button type="button" class="chip" data-preset="confidential">기밀 문서 격리</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>문서 유형 (doc_type)</span>
+            <span class="control-hint" id="docTypeHint">자동 마스킹 허용</span>
+          </div>
+          <div class="segmented" id="docTypeControl" role="radiogroup" aria-label="문서 유형">
+            <div class="segmented-thumb" aria-hidden="true"></div>
+            <button type="button" role="radio" data-value="cs_reply" aria-checked="true">CS 답변</button>
+            <button type="button" role="radio" data-value="notice" aria-checked="false">공지</button>
+            <button type="button" role="radio" data-value="log" aria-checked="false">로그</button>
+            <button type="button" role="radio" data-value="confidential" aria-checked="false">기밀</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>최대 검사 횟수 (limit)</span>
+            <span class="control-hint">1회=마스킹 미허용 · 2~3회=재검증 루프</span>
+          </div>
+          <div class="segmented" id="limitControl" role="radiogroup" aria-label="최대 검사 횟수">
+            <div class="segmented-thumb" aria-hidden="true"></div>
+            <button type="button" role="radio" data-value="1" aria-checked="false">1회</button>
+            <button type="button" role="radio" data-value="2" aria-checked="true">2회</button>
+            <button type="button" role="radio" data-value="3" aria-checked="false">3회</button>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 0;">
+          <div class="control-label">
+            <label for="contentInput">문서 본문</label>
+            <span class="char-meta" id="charCount">0 / 2000</span>
+          </div>
+          <textarea
+            id="contentInput"
+            class="editor-box"
+            maxlength="2000"
+            placeholder="보안 검수할 문서 내용을 입력하세요. (예: 담당자 연락처 010-1234-5678, support@example.com)"
+          >담당자 연락처는 010-1234-5678, 이메일은 support@example.com 입니다.</textarea>
+          <div class="inline-error" id="inlineError">공백이 아닌 문서 본문을 입력해 주세요.</div>
+        </div>
+
+        <div class="editor-footer">
+          <button type="button" class="btn btn-glass" id="clearBtn">초기화</button>
+          <button type="button" class="btn btn-primary" id="inspectBtn">보안 검수 실행</button>
+        </div>
+      </div>
+
+      <!-- Result Card -->
+      <div class="glass-card" id="resultCard">
+        <div class="section-header">
+          <span class="section-label">검수 판정 결과</span>
+          <button type="button" class="btn btn-glass" id="copyBtn" style="padding: 0.3rem 0.78rem; font-size: 0.75rem;">정제 본문 복사</button>
+        </div>
+
+        <div class="verdict-banner" id="verdictBanner">
+          <div>
+            <div class="verdict-title" id="verdictTitle">검수 대기 중</div>
+            <div class="verdict-desc" id="verdictDesc">좌측에서 보안 검수를 실행하면 결과가 여기에 표시됩니다.</div>
+          </div>
+          <span class="risk-badge low" id="riskBadge">READY</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <div class="metric-label">검사 횟수</div>
+            <div class="metric-value" id="metricAttempt">0</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">마스킹 건수</div>
+            <div class="metric-value" id="metricMasked">0</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">잔여 이슈</div>
+            <div class="metric-value" id="metricFindings">0</div>
+          </div>
+        </div>
+
+        <div class="control-label" style="margin-bottom: 0.35rem;">
+          <span>미해결 보안 이슈 (findings)</span>
+        </div>
+        <div class="findings-list" id="findingsList">
+          <span class="finding-tag clean">아직 실행되지 않음</span>
+        </div>
+
+        <div class="control-label" style="margin-bottom: 0.35rem;">
+          <span>최종 정제 문서 (sanitized_content)</span>
+          <span class="control-hint">마스킹 항목 강조</span>
+        </div>
+        <div class="output-box" id="outputBox">검수 결과가 여기에 표시됩니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interruptible, Draggable Liquid Glass Audit Sheet -->
+  <div class="sheet-scrim" id="sheetScrim"></div>
+  <aside class="audit-sheet" id="auditSheet" aria-label="감사 이력 패널" aria-hidden="true">
+    <div class="sheet-handle-bar" id="sheetDragHandle">
+      <div>
+        <div class="sheet-title">보안 검수 감사 이력</div>
+        <div class="sheet-subtitle">오른쪽으로 드래그하여 닫기 · 원문 미저장</div>
+      </div>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="btn btn-glass" id="refreshAuditBtn" style="padding:0.32rem 0.72rem; font-size:0.75rem;">새로고침</button>
+        <button type="button" class="btn btn-glass" id="closeAuditBtn" style="padding:0.32rem 0.72rem; font-size:0.75rem;">닫기</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="auditList">
+      <div class="control-hint">이력을 불러오는 중…</div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* --- Pointer Specular Glint for Liquid Glass Cards --- */
+      if (!reducedMotion) {
+        document.querySelectorAll('.glass-card').forEach(card => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          }, { passive: true });
+        });
+      }
+
+      /* --- Apple Spring Math (§4, §5, §6, §9) --- */
+      function createSpring(initial, { damping = 1.0, response = 0.34, onUpdate }) {
+        let value = initial;
+        let target = initial;
+        let velocity = 0;
+        let rafId = null;
+        let lastTime = 0;
+
+        const stiffness = Math.pow((2 * Math.PI) / response, 2);
+        const dampingCoeff = (4 * Math.PI * damping) / response;
+
+        function step(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.032);
+          lastTime = now;
+
+          const force = -stiffness * (value - target);
+          const drag = -dampingCoeff * velocity;
+          velocity += (force + drag) * dt;
+          value += velocity * dt;
+
+          onUpdate(value);
+
+          if (Math.abs(value - target) < 0.05 && Math.abs(velocity) < 0.5) {
+            value = target;
+            velocity = 0;
+            onUpdate(value);
+            rafId = null;
+            return;
+          }
+          rafId = requestAnimationFrame(step);
+        }
+
+        return {
+          get value() { return value; },
+          setImmediate(v) {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+            value = target = v;
+            velocity = 0;
+            onUpdate(v);
+          },
+          animateTo(newTarget, initialVelocity = null) {
+            target = newTarget;
+            if (initialVelocity !== null) velocity = initialVelocity;
+            if (reducedMotion) {
+              this.setImmediate(newTarget);
+              return;
+            }
+            if (!rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(step);
+            }
+          },
+          stop() {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        };
+      }
+
+      function project(initialVelocity, decelerationRate = 0.998) {
+        return (initialVelocity / 1000) * decelerationRate / (1 - decelerationRate);
+      }
+
+      function rubberband(overshoot, dimension, constant = 0.55) {
+        return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+      }
+
+      /* --- Spring Liquid Glass Lens Segmented Controls --- */
+      function initSegmented(container, onChange) {
+        const thumb = container.querySelector('.segmented-thumb');
+        const buttons = Array.from(container.querySelectorAll('button[role="radio"]'));
+        let activeBtn = buttons.find(b => b.getAttribute('aria-checked') === 'true') || buttons[0];
+
+        const xSpring = createSpring(0, {
+          damping: 1.0,
+          response: 0.3,
+          onUpdate: (x) => { thumb.style.transform = `translate3d(${x}px, 0, 0)`; }
+        });
+        const wSpring = createSpring(0, {
+          damping: 1.0,
+          response: 0.3,
+          onUpdate: (w) => { thumb.style.width = `${w}px`; }
+        });
+
+        function sync(btn, immediate = false) {
+          const left = btn.offsetLeft - 4;
+          const width = btn.offsetWidth;
+          if (immediate) {
+            xSpring.setImmediate(left);
+            wSpring.setImmediate(width);
+          } else {
+            xSpring.animateTo(left);
+            wSpring.animateTo(width);
+          }
+        }
+
+        buttons.forEach(btn => {
+          btn.addEventListener('pointerdown', () => {
+            if (btn === activeBtn) return;
+            activeBtn.setAttribute('aria-checked', 'false');
+            btn.setAttribute('aria-checked', 'true');
+            activeBtn = btn;
+            sync(btn, false);
+            onChange(btn.dataset.value);
+          });
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              btn.dispatchEvent(new PointerEvent('pointerdown'));
+            }
+          });
+        });
+
+        window.addEventListener('resize', () => sync(activeBtn, true));
+        requestAnimationFrame(() => sync(activeBtn, true));
+
+        return {
+          setValue(val) {
+            const found = buttons.find(b => b.dataset.value === String(val));
+            if (!found) return;
+            activeBtn.setAttribute('aria-checked', 'false');
+            found.setAttribute('aria-checked', 'true');
+            activeBtn = found;
+            sync(found, false);
+            onChange(found.dataset.value);
+          },
+          getValue: () => activeBtn.dataset.value
+        };
+      }
+
+      /* --- Controls & State --- */
+      const docTypeHint = document.getElementById('docTypeHint');
+      const docTypeControl = initSegmented(document.getElementById('docTypeControl'), (val) => {
+        docTypeHint.textContent = val === 'confidential'
+          ? '기밀 문서 · PII 발견 시 마스킹 없이 즉시 격리'
+          : '자동 마스킹 허용';
+      });
+      const limitControl = initSegmented(document.getElementById('limitControl'), () => {});
+
+      const contentInput = document.getElementById('contentInput');
+      const charCount = document.getElementById('charCount');
+      const inlineError = document.getElementById('inlineError');
+      const inspectBtn = document.getElementById('inspectBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const resultCard = document.getElementById('resultCard');
+      const toastEl = document.getElementById('toast');
+
+      let lastSanitizedText = '';
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+      }
+
+      function updateCharCount() {
+        charCount.textContent = `${contentInput.value.length} / 2000`;
+        if (contentInput.value.trim().length > 0) {
+          inlineError.classList.remove('visible');
+        }
+      }
+      contentInput.addEventListener('input', updateCharCount);
+      updateCharCount();
+
+      const PRESETS = {
+        mask: {
+          doc_type: 'cs_reply',
+          limit: 2,
+          content: '담당자 연락처는 010-1234-5678, 이메일은 support@example.com 입니다.'
+        },
+        high: {
+          doc_type: 'log',
+          limit: 2,
+          content: 'verify user rrn=900101-1234567 card=1234-5678-9012-3456'
+        },
+        clean: {
+          doc_type: 'notice',
+          limit: 2,
+          content: '내일 오전 2시부터 3시까지 정기 시스템 점검이 진행됩니다.'
+        },
+        secret: {
+          doc_type: 'notice',
+          limit: 3,
+          content: '[대외비] 신규 API_SECRET 키 발급 내역 공유드립니다.'
+        },
+        confidential: {
+          doc_type: 'confidential',
+          limit: 3,
+          content: '임원 비상 연락처: 010-5555-7777'
+        }
+      };
+
+      document.getElementById('presetRow').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        const p = PRESETS[chip.dataset.preset];
+        if (!p) return;
+        docTypeControl.setValue(p.doc_type);
+        limitControl.setValue(p.limit);
+        contentInput.value = p.content;
+        updateCharCount();
+        runInspection();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        contentInput.value = '';
+        updateCharCount();
+        contentInput.focus();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!lastSanitizedText) {
+          showToast('복사할 검수 결과가 없습니다.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastSanitizedText);
+          showToast('정제된 본문을 클립보드에 복사했습니다.');
+        } catch {
+          showToast('복사 권한이 필요합니다.');
+        }
+      });
+
+      /* --- Pipeline Visualizer --- */
+      const nodes = {
+        classify: document.querySelector('[data-node="classify"]'),
+        inspect: document.querySelector('[data-node="inspect"]'),
+        mask: document.querySelector('[data-node="mask"]'),
+        approved: document.querySelector('[data-node="approved"]'),
+        quarantined: document.querySelector('[data-node="quarantined"]'),
+      };
+      const flowSummary = document.getElementById('flowSummary');
+
+      function resetPipeline() {
+        Object.values(nodes).forEach(n => {
+          n.classList.remove('active', 'state-approved', 'state-masking', 'state-quarantined');
+        });
+      }
+
+      function renderPipeline(result) {
+        resetPipeline();
+        nodes.classify.classList.add('active');
+        nodes.inspect.classList.add('active');
+        if (result.masked_count > 0) {
+          nodes.mask.classList.add('state-masking');
+        }
+        if (result.status === 'approved') {
+          nodes.approved.classList.add('state-approved');
+          flowSummary.textContent = result.masked_count > 0
+            ? `classify → inspect → mask(${result.masked_count}건) → inspect → approved (${result.attempt}회)`
+            : `classify → inspect → approved (${result.attempt}회 즉시 승인)`;
+        } else {
+          nodes.quarantined.classList.add('state-quarantined');
+          flowSummary.textContent = `classify → inspect → quarantined (${result.attempt}회 보안 격리)`;
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatSanitized(text) {
+        const escaped = escapeHtml(text);
+        return escaped.replace(
+          /(\d{6}-[1-4]\*{6}|01[016789]-\*{4}-\d{4}|\*{4}-\*{4}-\*{4}-\d{4}|[A-Za-z0-9._%+-]{1,2}\*{3}@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
+          '<span class="masked-token">$1</span>'
+        );
+      }
+
+      async function runInspection() {
+        const content = contentInput.value.trim();
+        if (!content) {
+          inlineError.classList.add('visible');
+          contentInput.focus();
+          return;
+        }
+        inlineError.classList.remove('visible');
+
+        inspectBtn.disabled = true;
+        inspectBtn.textContent = '검수 실행 중…';
+
+        try {
+          const res = await fetch('/inspect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              doc_type: docTypeControl.getValue(),
+              content,
+              limit: Number(limitControl.getValue()),
+            }),
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(`입력 검증 오류 (HTTP ${res.status})`);
+            return;
+          }
+
+          renderResult(data);
+          renderPipeline(data);
+        } catch {
+          showToast('서버와 통신할 수 없습니다.');
+        } finally {
+          inspectBtn.disabled = false;
+          inspectBtn.textContent = '보안 검수 실행';
+        }
+      }
+
+      function renderResult(data) {
+        const banner = document.getElementById('verdictBanner');
+        const title = document.getElementById('verdictTitle');
+        const desc = document.getElementById('verdictDesc');
+        const risk = document.getElementById('riskBadge');
+
+        banner.classList.remove('approved', 'quarantined');
+        banner.classList.add(data.status);
+        resultCard.classList.remove('tint-approved', 'tint-quarantined');
+        resultCard.classList.add(data.status === 'approved' ? 'tint-approved' : 'tint-quarantined');
+
+        if (data.status === 'approved') {
+          title.textContent = data.masked_count > 0 ? '자동 마스킹 후 승인' : '즉시 승인';
+          desc.textContent = data.masked_count > 0
+            ? `개인정보 ${data.masked_count}건을 자동 마스킹하고 재검증을 통과했습니다.`
+            : '개인정보 및 기밀 키워드가 발견되지 않았습니다.';
+        } else {
+          title.textContent = '보안 격리 (Quarantined)';
+          desc.textContent = '기밀 정책 위반 또는 검사 한도 도달로 보안팀 검토가 필요합니다.';
+        }
+
+        risk.className = `risk-badge ${data.risk_level}`;
+        risk.textContent = `RISK · ${data.risk_level.toUpperCase()}`;
+
+        document.getElementById('metricAttempt').textContent = data.attempt;
+        document.getElementById('metricMasked').textContent = data.masked_count;
+        document.getElementById('metricFindings').textContent = data.findings.length;
+
+        const findingsList = document.getElementById('findingsList');
+        if (data.findings.length === 0) {
+          findingsList.innerHTML = '<span class="finding-tag clean">발견된 미해결 이슈 없음</span>';
+        } else {
+          findingsList.innerHTML = data.findings
+            .map(f => `<span class="finding-tag">${escapeHtml(f)}</span>`)
+            .join('');
+        }
+
+        lastSanitizedText = data.sanitized_content;
+        document.getElementById('outputBox').innerHTML = formatSanitized(data.sanitized_content);
+      }
+
+      inspectBtn.addEventListener('click', runInspection);
+
+      async function checkHealth() {
+        const dot = document.getElementById('healthDot');
+        const text = document.getElementById('healthText');
+        try {
+          const res = await fetch('/health');
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            dot.classList.remove('offline');
+            text.textContent = `정상 · 규칙 ${data.pii_rule_count + data.secret_keyword_count}개`;
+            return;
+          }
+        } catch {}
+        dot.classList.add('offline');
+        text.textContent = '오프라인';
+      }
+      checkHealth();
+
+      /* --- Draggable & Interruptible Liquid Glass Audit Sheet --- */
+      const sheet = document.getElementById('auditSheet');
+      const scrim = document.getElementById('sheetScrim');
+      const pageShell = document.getElementById('pageShell');
+      const dragHandle = document.getElementById('sheetDragHandle');
+      const auditList = document.getElementById('auditList');
+
+      let sheetOpen = false;
+      function closedX() { return sheet.offsetWidth + 40; }
+
+      const sheetSpring = createSpring(500, {
+        damping: 0.88,
+        response: 0.32,
+        onUpdate: (x) => {
+          sheet.style.transform = `translate3d(${x}px, 0, 0)`;
+        }
+      });
+
+      requestAnimationFrame(() => sheetSpring.setImmediate(closedX()));
+
+      async function loadAudits() {
+        auditList.innerHTML = '<div class="control-hint">이력을 불러오는 중…</div>';
+        try {
+          const res = await fetch('/audits?limit=30');
+          const rows = await res.json();
+          if (!rows.length) {
+            auditList.innerHTML = '<div class="control-hint">아직 기록된 검수 이력이 없습니다.</div>';
+            return;
+          }
+          auditList.innerHTML = rows.map(r => {
+            const time = new Date(r.created_at).toLocaleTimeString('ko-KR', { hour12: false });
+            return `
+              <div class="audit-item">
+                <div class="audit-item-top">
+                  <strong>#${r.id} · ${escapeHtml(r.doc_type)}</strong>
+                  <span class="audit-status ${r.status}">${r.status}</span>
+                </div>
+                <div class="audit-meta">
+                  <span>위험도: ${r.risk_level}</span>
+                  <span>검사: ${r.attempt}회</span>
+                  <span>마스킹: ${r.masked_count}건</span>
+                  <span>${time}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch {
+          auditList.innerHTML = '<div class="control-hint">감사 이력을 불러오지 못했습니다.</div>';
+        }
+      }
+
+      function openSheet(velocity = 0) {
+        sheetOpen = true;
+        sheet.setAttribute('aria-hidden', 'false');
+        scrim.classList.add('open');
+        pageShell.classList.add('receded');
+        sheetSpring.animateTo(0, velocity);
+        loadAudits();
+      }
+
+      function closeSheet(velocity = 0) {
+        sheetOpen = false;
+        sheet.setAttribute('aria-hidden', 'true');
+        scrim.classList.remove('open');
+        pageShell.classList.remove('receded');
+        sheetSpring.animateTo(closedX(), velocity);
+      }
+
+      document.getElementById('openAuditBtn').addEventListener('click', () => openSheet());
+      document.getElementById('closeAuditBtn').addEventListener('click', () => closeSheet());
+      document.getElementById('refreshAuditBtn').addEventListener('click', loadAudits);
+      scrim.addEventListener('click', () => closeSheet());
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sheetOpen) closeSheet();
+      });
+
+      let dragging = false;
+      let startPointerX = 0;
+      let startSheetX = 0;
+      let history = [];
+
+      dragHandle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        sheetSpring.stop();
+        dragHandle.setPointerCapture(e.pointerId);
+        startPointerX = e.clientX;
+        startSheetX = sheetSpring.value;
+        history = [{ x: e.clientX, t: performance.now() }];
+      });
+
+      dragHandle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startPointerX;
+        let nextX = startSheetX + dx;
+        if (nextX < 0) {
+          nextX = -rubberband(-nextX, sheet.offsetWidth, 0.55);
+        }
+        sheetSpring.setImmediate(nextX);
+        history.push({ x: e.clientX, t: performance.now() });
+        if (history.length > 5) history.shift();
+      });
+
+      function finishDrag() {
+        if (!dragging) return;
+        dragging = false;
+        let vx = 0;
+        if (history.length >= 2) {
+          const first = history[0];
+          const last = history[history.length - 1];
+          const dt = (last.t - first.t) / 1000;
+          if (dt > 0) vx = (last.x - first.x) / dt;
+        }
+        const projected = sheetSpring.value + project(vx, 0.996);
+        if (projected > sheet.offsetWidth * 0.38) {
+          closeSheet(vx);
+        } else {
+          openSheet(vx);
+        }
+      }
+
+      dragHandle.addEventListener('pointerup', finishDrag);
+      dragHandle.addEventListener('pointercancel', finishDrag);
+
+      /* --- Theme Toggle --- */
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        themeToggle.textContent = theme === 'dark' ? '라이트' : '다크';
+      }
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+      themeToggle.addEventListener('click', () => {
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      runInspection();
+    })();
+  </script>
+</body>
+</html>
