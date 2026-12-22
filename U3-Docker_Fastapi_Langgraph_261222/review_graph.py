@@ -11,7 +11,8 @@ class State(TypedDict):
     status: str
 
 
-def inspect(state: State):
+def inspect(state: State):   # review 배송 지연  draft 확인 중입니다.
+                                                # 배송 문제로 불편을 드려 죄송합니다. 고객센터로 주문번호를 보내 주시면 확인하겠습니다.                        
     text = state["draft"]
     issues = []
     if "죄송" not in text:
@@ -20,6 +21,7 @@ def inspect(state: State):
         issues.append("문의 경로")
     if "무조건 환불" in text:
         issues.append("보상 단정")
+
     if not any(word in state["review"] for word in ("배송", "파손")):
         issues.append("담당자 확인")
     attempt = state["attempt"] + 1
@@ -54,6 +56,6 @@ def run_review(review: str, draft: str, limit: int = 2):
 
 
 if __name__ == "__main__":
-    for limit in (1, 2):
+    for limit in (1, 2, 3):
         result = run_review("배송 지연", "확인 중입니다.", limit)
         print(limit, result["status"], result["attempt"], result["issues"])
