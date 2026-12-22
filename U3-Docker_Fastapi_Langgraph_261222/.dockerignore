@@ -1,0 +1,6 @@
+**
+!requirements.txt
+!review_graph.py
+!api.py
+!Dockerfile
+!.dockerignore
