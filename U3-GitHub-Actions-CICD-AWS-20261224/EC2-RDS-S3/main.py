@@ -1,10 +1,7 @@
 import argparse
 
 import psycopg
-from botocore.exceptions import (
-    BotoCoreError,
-    ClientError
-)
+from botocore.exceptions import BotoCoreError, ClientError
 
 from database import get_resource
 from storage import read_s3_resource
