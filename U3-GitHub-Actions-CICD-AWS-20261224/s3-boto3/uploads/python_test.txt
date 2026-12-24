@@ -1,0 +1,7 @@
+AI CAMP AWS Boto3 Practice
+
+Windows에서 작성한 파일입니다.
+
+Windows → EC2 → Amazon S3
+
+Python Boto3 파일 업로드 테스트
