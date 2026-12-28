@@ -1,0 +1,20 @@
+INFO:     127.0.0.1:52312 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:35114 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:49510 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:49514 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42526 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42534 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:42540 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43342 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43344 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:43360 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39174 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39186 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39198 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39204 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50714 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50716 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:50722 - "GET /health HTTP/1.1" 200 OK
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

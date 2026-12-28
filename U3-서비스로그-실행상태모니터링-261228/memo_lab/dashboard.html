@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>컨테이너 모니터 · 한 줄 메모</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#172a46; background:#eff3f9; font:15px/1.5 "Malgun Gothic",sans-serif }
+button,input { font:inherit; color:inherit }
+button,a { cursor:pointer }
+button { background:white; border:1px solid #cfd9e7; border-radius:8px; padding:8px 13px; font-weight:bold }
+button:hover { background:#e5ecfa }
+button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #4690ff }
+header,section,article,.tools,.tabs,.controls,article a { display:flex; gap:12px; align-items:center }
+header,section,article { justify-content:space-between }
+header,.tools,.controls,section { flex-wrap:wrap }
+main { width:min(1340px,94%); margin:28px auto }
+h1,h2,p { margin:0 }
+h1 { font-size:25px; letter-spacing:-1px; display:flex; gap:12px; align-items:center }
+h2 { font-size:19px; letter-spacing:-.6px }
+header { margin-bottom:24px }
+.controls { color:#4d607b; font-size:14px }
+#live { font-weight:bold; color:#007855 }
+#live::before,.badge::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor; margin-right:7px }
+#notice { padding:10px 15px; border-left:4px solid #ca7713; background:#fff2d5; margin-bottom:14px; color:#77441a }
+#cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+.memo1 { --accent:#245cd4; --pale:#e5eeff; --light:#86bbff }
+.memo2 { --accent:#7048bc; --pale:#efe9ff; --light:#c3a7ff }
+.memo3 { --accent:#007477; --pale:#daf6f4; --light:#61ddce }
+.card { background:white; min-width:0; border:1px solid #dbe2ed; border-radius:14px; padding:18px 21px }
+article a { gap:9px; text-decoration:none; color:#1c2d48; font-weight:bold; font-size:20px }
+article a:hover { text-decoration:underline }
+.icon { background:var(--pale); color:var(--accent); padding:8px; width:39px; height:39px; border-radius:10px }
+.arrow { color:#74859d; font-size:15px }
+.badge { font-size:13px; font-weight:bold; padding:4px 10px; color:#08734c; background:#e0f8ed; border-radius:20px }
+.bad { color:#b2293c; background:#ffe8ec }
+dl { display:grid; grid-template-columns:1fr 1fr 1fr; margin:17px 0 0; gap:6px; border-top:1px solid #edf0f6; padding-top:13px }
+dt { font-size:13px; color:#61738b }
+dd { font:600 16px/1.6 Consolas,monospace; margin:3px 0 0 }
+.fail { color:#bd233d }
+section { margin:26px 0 13px }
+.tools { gap:14px; font-size:14px }
+.tabs { gap:3px; background:#dfe6f0; padding:4px; border-radius:9px }
+.tabs button { background:transparent; border:0; padding:6px 13px; color:#465770 }
+.tabs [aria-pressed=true] { background:white; color:var(--accent,#1d3f82); box-shadow:0 1px 4px #1a34551a }
+label { display:flex; gap:5px; align-items:center; white-space:nowrap }
+input[type=checkbox] { width:17px; height:17px; accent-color:#245cd4 }
+input[type=search] { padding:8px 11px; width:196px; background:white; border:1px solid #c7d3e3; border-radius:8px }
+.console { background:#101d32; border-radius:14px; overflow:hidden; color:#e4ecf8 }
+.line { display:grid; grid-template-columns:108px 78px minmax(0,1fr); align-items:baseline; padding:9px 20px; gap:12px; border-bottom:1px solid #22314a }
+.head { background:#1e304d; font-size:13px; color:#bccde8; padding-block:12px }
+#rows { height:clamp(280px,calc(100vh - 442px),680px); overflow:auto; font:14px/1.6 Consolas,monospace; scrollbar-color:#405473 #122038 }
+#rows .line:hover { background:#1a2b46 }
+time { color:#9dacbf }
+.source { color:var(--light); font-weight:bold }
+.message { white-space:pre-wrap; overflow-wrap:anywhere }
+.event { color:#74eec3; font-weight:bold }
+.error { color:#ff9ca8 }
+.empty { text-align:center; color:#b6c5de; padding:65px 12px }
+footer { margin:10px 0; font-size:13px; color:#536885 }
+@media(max-width:940px) {
+ .card { padding:14px } #cards { gap:8px } dd { font-size:14px } .tools { width:100% }
+ .line { grid-template-columns:100px 62px minmax(0,1fr); padding-inline:13px }
+}
+@media(max-width:760px) {
+ main { margin:16px auto } #cards { grid-template-columns:1fr }
+ .card { padding:12px 16px } dl { margin:7px 0 0; padding-top:6px } dd { margin:0 }
+ .icon { width:30px; height:30px; padding:5px } article a { font-size:17px }
+ .controls,.tools { gap:8px } section { margin-top:16px } .tabs button { padding:6px 10px }
+ .line { grid-template-columns:112px 1fr; gap:2px 8px } .message { grid-column:1/-1 }
+ .head span:last-child { display:none } #rows { height:420px; font-size:13px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#245cd4"/>
+        <path d="M6 21h7l4-11 6 20 4-9h7" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      컨테이너 모니터
+    </h1>
+    <div class="controls">
+      <span id="live">연결 중</span><span id="clock">갱신 대기</span>
+      <button id="pause">일시정지</button><button id="refresh">새로고침</button>
+    </div>
+  </header>
+  <p id="notice" role="alert" hidden></p>
+  <div id="cards"></div>
+  <template id="card">
+    <div class="card">
+      <article>
+        <a target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/>
+          </svg>
+          <span class="name"></span><span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <span class="badge"></span>
+      </article>
+      <dl>
+        <div><dt>포트</dt><dd></dd></div>
+        <div><dt>웹 응답</dt><dd></dd></div>
+        <div><dt>응답 시간</dt><dd></dd></div>
+      </dl>
+    </div>
+  </template>
+  <section>
+    <h2>실시간 로그</h2>
+    <div class="tools">
+      <div class="tabs" aria-label="로그 대상">
+        <button aria-pressed="true">전체</button>
+        <button class="memo1" aria-pressed="false">memo1</button>
+        <button class="memo2" aria-pressed="false">memo2</button>
+        <button class="memo3" aria-pressed="false">memo3</button>
+      </div>
+      <input type="search" id="search" aria-label="로그 검색" placeholder="로그 검색">
+      <label><input id="health" type="checkbox">정상 /health 포함</label>
+    </div>
+  </section>
+  <div class="console">
+    <div class="line head"><span>시각 ↓</span><span>컨테이너</span><span>메시지</span></div>
+    <div id="rows" tabindex="0" aria-label="최근 Docker 로그"><p class="empty">로그를 가져오고 있습니다.</p></div>
+  </div>
+  <footer>각 컨테이너의 최근 200줄을 최신순으로 표시합니다. 서버 이름을 누르면 메모 웹이 열립니다.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let servers = [], selected = "전체", paused = false, busy = false, timer;
+const clock = new Intl.DateTimeFormat("ko-KR", {
+  hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23", fractionalSecondDigits:3
+});
+
+function showCards() {
+  for (const server of servers) {
+    let card = $(server.name);
+    if (!card) {
+      card = $("card").content.firstElementChild.cloneNode(true);
+      card.id = server.name;
+      card.classList.add(server.name);
+      card.querySelector(".name").textContent = server.name;
+      card.querySelector("a").href = "http://127.0.0.1:" + server.port + "/";
+      $("cards").append(card);
+    }
+    const badge = card.querySelector(".badge");
+    badge.textContent = server.state;
+    badge.classList.toggle("bad", server.state !== "running");
+    const [port, web, latency] = card.querySelectorAll("dd");
+    port.textContent = server.port;
+    web.textContent = server.web;
+    web.classList.toggle("fail", server.web !== "200 OK");
+    latency.textContent = server.ms === null ? "—" : server.ms + " ms";
+  }
+}
+
+function showLogs() {
+  const keyword = $("search").value.trim().toLowerCase();
+  const lines = [];
+  for (const server of servers) {
+    if (selected !== "전체" && selected !== server.name) continue;
+    for (const raw of server.logs || []) {
+      const space = raw.indexOf(" ");
+      const stamp = raw.slice(0, space);
+      const message = raw.slice(space + 1);
+      if (!$("health").checked && message.includes('GET /health HTTP/1.1" 200')) continue;
+      if (!message.toLowerCase().includes(keyword)) continue;
+      lines.push({stamp, message, name:server.name});
+    }
+  }
+  lines.sort((a,b) => b.stamp.localeCompare(a.stamp));
+  const fragment = document.createDocumentFragment();
+  for (const item of lines) {
+    const line = document.createElement("div");
+    line.className = "line " + item.name;
+    const time = document.createElement("time");
+    const date = new Date(item.stamp);
+    time.textContent = isNaN(date) ? "—" : clock.format(date);
+    time.title = date.toLocaleString("ko-KR");
+    const source = document.createElement("span");
+    source.className = "source";
+    source.textContent = item.name;
+    const message = document.createElement("span");
+    message.className = "message";
+    message.textContent = item.message;
+    if (/^(CREATE|UPDATE|DELETE)/.test(item.message)) message.classList.add("event");
+    if (/ERROR|Exception|HTTP\/1.1" [45]/.test(item.message)) message.classList.add("error");
+    line.append(time, source, message);
+    fragment.append(line);
+  }
+  if (!lines.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = keyword ? "검색 결과가 없습니다." : "표시할 로그가 없습니다. 서버의 실행 상태와 필터를 확인하세요.";
+    fragment.append(empty);
+  }
+  $("rows").replaceChildren(fragment);
+}
+
+function live(text, color) {
+  $("live").textContent = text;
+  $("live").style.color = color;
+}
+
+// 한 번에 한 요청만 보낸다. 화면을 멈추면 자동 조회도 중단된다.
+async function refresh() {
+  if (busy) return;
+  clearTimeout(timer);
+  busy = true;
+  $("refresh").disabled = true;
+  const automatic = !paused;
+  const start = Date.now();
+  try {
+    const response = await fetch("/api/status", {cache:"no-store", signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (paused && automatic) return;
+    servers = data.servers;
+    showCards();
+    showLogs();
+    $("clock").textContent = "최근 갱신 " + data.time;
+    const unknown = servers.some(s => s.state === "unknown");
+    const missing = servers.filter(s => s.state === "missing").map(s => s.name);
+    const failed = servers.filter(s => s.logs === null).map(s => s.name);
+    let warnings = [];
+    if (unknown) warnings.push("Docker에 연결하지 못했습니다. Docker Desktop을 확인하세요.");
+    if (missing.length) warnings.push(missing.join(", ") + " 컨테이너가 없습니다. 4·7교시 실습을 확인하세요.");
+    if (failed.length) warnings.push(failed.join(", ") + " 로그를 읽지 못했습니다.");
+    $("notice").textContent = warnings.join(" ");
+    $("notice").hidden = !warnings.length;
+    if (paused) live("일시정지", "#9b5600");
+    else if (unknown) live("Docker 연결 확인", "#ac342e");
+    else live("자동 갱신 · 3초", "#007855");
+  } catch {
+    if (paused && automatic) return;
+    live("연결 끊김", "#b2293c");
+    $("notice").textContent = "대시보드 서버에 연결할 수 없습니다. 이전 표시값은 최신 상태가 아닙니다.";
+    $("notice").hidden = false;
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+    if (!paused) timer = setTimeout(refresh, Math.max(500, 3000 - (Date.now() - start)));
+  }
+}
+for (const button of document.querySelectorAll(".tabs button")) {
+  button.onclick = () => {
+    selected = button.textContent;
+    for (const tab of button.parentElement.children) tab.setAttribute("aria-pressed", tab === button);
+    $("rows").scrollTop = 0;
+    showLogs();
+  };
+}
+$("search").oninput = showLogs;
+$("health").onchange = showLogs;
+$("refresh").onclick = refresh;
+$("pause").onclick = () => {
+  paused = !paused;
+  $("pause").textContent = paused ? "계속 보기" : "일시정지";
+  clearTimeout(timer);
+  if (paused) live("일시정지", "#9b5600");
+  else refresh();
+};
+refresh();
+</script>
+</body>
+</html>
