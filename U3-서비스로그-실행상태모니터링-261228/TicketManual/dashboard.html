@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공연 예매 | 서버 직접 바꾸기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4fa;color:#122947;font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif;letter-spacing:-.3px}
+header{background:#fff;border-bottom:1px solid #dbe2ec}main,.bar{width:min(1260px,95%);margin:auto}
+.bar,.row,.top,.line{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.bar{padding:14px 0}.logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:22px;letter-spacing:-1px}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:19px}h3{font-size:16px}small,.sub{font-size:13px;color:#526581}
+button{border:1px solid #c9d5e6;padding:9px 13px;font:inherit;font-weight:650;color:inherit;cursor:pointer;background:white;border-radius:7px}
+button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #6a91fa}button:disabled{cursor:default;opacity:.43}button:focus-visible{outline:3px solid #f39620;outline-offset:2px}
+.top{margin:20px 0 15px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.card,.panel{background:white;border:1px solid #dae3ee;border-radius:14px;min-width:0;padding:21px}
+.panel{background:#122844;color:#fff;padding:22px}.panel small{color:#bed1ee}
+.stage{background:#334f74;border-bottom:4px solid #9abef6;color:white;border-radius:6px 6px 12px 12px;text-align:center;margin:18px auto;width:55%;padding:5px}
+#map,#seats{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#map button,#seats button{padding:0;min-width:0;height:40px;font-weight:700;letter-spacing:0}
+#map button{color:#ccddf6;background:#264567;border:1px solid #466589;border-radius:5px}
+#map button[aria-pressed=true],#seats button[aria-pressed=true]{background:#65e5c6;color:#102841;border:1px solid #89f4dd}
+#map button:nth-child(10n+5){margin-right:5px}#map button:nth-child(10n+6){margin-left:5px}
+#seats{margin:11px 0 18px}#seats button{color:#21385b;background:#f3f7ff}
+#seats .taken{opacity:1;background:#38506c;color:#aec0d4;border-color:#536883;text-decoration:line-through}
+.bench{border-top:1px solid #395370;margin:20px 0 0;padding-top:16px}
+#buy,#backup{background:#2854cf;color:white;border:0}#buy{background:#65e5c6;color:#0b3245;min-width:146px}
+#receipt{font-size:14px;margin-top:12px;min-height:24px;color:#bee2ff;overflow-wrap:anywhere}
+#banner{font-size:16px;color:#075e50;background:#ddf6ed;border-radius:9px;margin-bottom:15px;padding:13px 16px;font-weight:650}
+#banner.red{color:#a21430;background:#ffe2e6}#banner.orange{color:#864b00;background:#ffedc8}
+.node{padding:14px;border:1px solid #d6e0ef;border-radius:10px;margin-top:12px;background:#f7f9fd}
+.node.on{border-color:#58bfa9;background:#effbf7}.node code{color:#566982;font-size:13px}
+.node p{margin-top:5px;font-size:14px}.node button{font-size:13px;padding:5px 9px;background:white}
+#stop{color:#b12840;border-color:#eccad0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
+#backup{grid-column:1/-1}.actions button{font-size:14px;padding:11px 5px}
+.note{color:#516786;font-size:14px}.record{margin:18px 0}
+.line{border-top:1px solid #dde6f0;padding:9px 0;justify-content:start}.line time{font:14px Consolas,monospace;color:#536680}.line.ok{color:#037562}.line.alarm{color:#bd2342;font-weight:bold}
+#events{margin-top:12px;max-height:216px;overflow:auto}
+dialog{width:min(600px,95vw);border:0;border-radius:12px;color:inherit;padding:22px}dialog::backdrop{background:#102746aa}dialog p{margin:16px 0}
+pre{background:#112844;color:#9bf2df;padding:16px;overflow:auto;border-radius:8px;max-height:54vh;line-height:1.7}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.panel,.card{padding:15px}.top{margin:13px 0}.bar{gap:6px}.bar button{font-size:13px}.logo{font-size:18px}}
+@media(max-width:560px){#map,#seats{gap:4px;grid-template-columns:repeat(5,1fr)}#map button,#seats button{margin:0!important;height:31px;font-size:14px}#map button:nth-child(10n+5),#map button:nth-child(10n+6){margin:0}.panel,.card{padding:12px}.stage{margin:12px auto}.bench{margin-top:13px;padding-top:12px}h1{font-size:21px}.bar button{padding:6px}.logo svg{display:none}}
+</style>
+<header><div class="bar"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" fill="#2954d4" rx="9"/><path fill="white" d="M5 10H29V14Q24 17 29 20V24H5V20Q10 17 5 14Z"/><path d="M21 10V24" stroke="#2954d4" stroke-dasharray="3 2" stroke-width="2"/></svg>TicketOps</div>
+<div class="row"><button id="sound" onclick="toggle()">소리 켜기</button><button onclick="$('end').showModal()">실습 끝내기</button></div></div></header>
+<main>
+<div class="top"><h1>공연 티켓 예매</h1><span class="sub" id="clock"></span></div>
+<div id="banner" role="alert">예매 내역을 읽고 있습니다.</div>
+<div class="grid">
+<section class="panel"><div class="row"><h2>공연장 좌석표</h2><small id="count"></small></div>
+<div class="stage">무대</div><div id="map"></div>
+<div class="bench"><div class="row"><h3 id="zone"></h3><small id="left"></small></div>
+<div id="seats"></div><div class="row"><span id="choice"></span><button id="buy" onclick="buy()">한 장 예매하기</button></div>
+<p id="receipt" aria-live="polite">표를 사면 예매 번호와 서버 이름이 여기에 나옵니다.</p></div></section>
+<section class="card"><div class="row"><h2>서버 관리</h2><small>한 대가 40개 구역을 맡습니다</small></div>
+<div class="node" id="main"><div class="row"><h3>주 서버</h3><button onclick="showLog('main')">주 서버 로그</button></div><code>ticket40-main</code><p id="mainInfo"></p></div>
+<div class="node" id="backupNode"><div class="row"><h3>백업 서버</h3><button onclick="showLog('backup')">백업 서버 로그</button></div><code>ticket40-backup</code><p id="backupInfo"></p></div>
+<div class="actions"><button id="stop" onclick="action('stop')">주 서버 끄기</button><button id="restore" onclick="action('restore')">주 서버로 돌아가기</button>
+<button id="backup" onclick="action('backup')">백업 서버로 예매 재개</button></div>
+<p class="note">주 서버가 꺼져도 백업 서버는 저절로 켜지지 않습니다. 위 버튼을 눌러 예매를 다시 열어 주세요.</p>
+</section></div>
+<section class="card record"><div class="row"><h2>관리자 알림과 예매 내역</h2><small>최근 80건</small></div><div id="events"></div></section>
+</main>
+<dialog id="logs"><div class="row"><h2 id="logTitle"></h2><button onclick="$('logs').close()">닫기</button></div><pre id="lines"></pre><small>Docker 로그 최근 30줄 · 3초마다 새로 고침</small></dialog>
+<dialog id="end"><h2>실습을 끝낼까요?</h2><p>예매 서버 두 대와 이번 실습에서 팔린 표의 기록을 지웁니다. Docker 이미지는 그대로 남습니다.</p><div class="row"><button onclick="$('end').close()">계속하기</button><button onclick="finish()">끝내기</button></div></dialog>
+<script>
+const TOKEN="__TOKEN__";
+const $=id=>document.getElementById(id);
+const names={main:'주 서버',backup:'백업 서버'};
+let data, zone='A1', seat=1, pending=false, ended=false, sound=false, audio, lastAlarm=0;
+function toggle(){
+ sound=!sound;
+ if(sound){audio??=new AudioContext();audio.resume();beep()}
+ $('sound').textContent=sound?'소리 끄기':'소리 켜기';
+}
+function beep(){
+ if(!sound)return;
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.frequency.value=780;o.connect(g);g.connect(audio.destination);
+ g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
+ o.start(t);o.stop(t+.45);
+}
+function button(group,value,fn){
+ let b=document.createElement('button');b.textContent=value;b.onclick=fn;$(group).append(b);
+}
+function firstFree(){
+ return Array.from({length:10},(_,i)=>i+1).find(n=>!data.sold.some(r=>r[0]===zone&&r[1]===n))||0;
+}
+for(const letter of 'ABCD')for(let i=1;i<=10;i++){
+ const key=letter+i;
+ button('map',key,()=>{if(data){zone=key;seat=firstFree();render()}});
+}
+for(let i=1;i<=10;i++)button('seats',i,()=>{seat=i;render()});
+function render(){
+ if(!data||ended)return;
+ const d=data, open=d.available&&!d.busy;
+ $('clock').textContent='마지막 확인 '+d.now;
+ $('banner').className=d.busy?'orange':!open?'red':'';
+ $('banner').textContent=d.busy||d.reason||names[d.active]+'에서 40개 구역 모두 예매할 수 있습니다.';
+ $('count').textContent='팔린 표 '+d.sold.length+'장 / 전체 400장';
+ const taken=d.sold.filter(r=>r[0]===zone).map(r=>r[1]);
+ $('zone').textContent=zone+'구역';
+ $('left').textContent='남은 자리 '+(10-taken.length)+'개';
+ if(taken.includes(seat))seat=firstFree();
+ [...$('map').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===zone));
+ [...$('seats').children].forEach((b,i)=>{
+  let used=taken.includes(i+1);
+  b.disabled=used;b.className=used?'taken':'';
+  b.setAttribute('aria-label',zone+'구역 '+(i+1)+'번'+(used?' 판매 완료':''));
+  b.setAttribute('aria-pressed',seat===i+1);
+ });
+ $('choice').textContent=seat?zone+'구역 '+seat+'번':'이 구역은 매진입니다';
+ $('buy').disabled=!open||pending||!seat;
+ for(const role of ['main','backup']){
+  const on=d.active===role&&open;
+  $(role==='main'?'main':'backupNode').classList.toggle('on',on);
+  const state=d.states[role];
+  const desc=on?'예매 중 · '+d.ms+' ms':state==='created'?'아직 켜지 않음':state==='exited'?'꺼짐':state==='running'?'확인 중':'상태를 확인할 수 없음';
+  $(role+'Info').textContent=desc+'  /  Docker '+state;
+ }
+ $('stop').disabled=pending||!open||d.active!=='main';
+ $('backup').disabled=pending||!!d.busy||d.available||d.active!=='main';
+ $('restore').disabled=pending||!!d.busy||(d.active==='main'&&d.available);
+ $('events').innerHTML=d.events.map(([time,level,msg])=>'<div class="line '+level+'"><time>'+time+'</time>'+msg+'</div>').join('');
+ if(d.alarm>lastAlarm)beep();
+ lastAlarm=d.alarm;
+}
+async function sync(){
+ try{
+  const r=await fetch('/state',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+  data=await r.json();render();
+ }catch{
+  if(!ended){$('banner').className='red';$('banner').textContent='실습 프로그램이 켜져 있는지 확인하세요.';$('buy').disabled=true}
+ }
+}
+async function post(path){
+ const response=await fetch('/'+path,{method:'POST',headers:{'X-Lab':TOKEN}});
+ const body=await response.json();
+ if(!response.ok)throw Error(body.message||'요청을 처리하지 못했습니다.');
+ return body;
+}
+async function action(path){
+ pending=true;render();
+ try{await post(path);await sync()}catch(e){$('receipt').textContent=e.message}
+ finally{pending=false;render()}
+}
+async function buy(){
+ const where=zone+'구역 '+seat+'번';
+ pending=true;render();
+ try{
+  const result=await post('book/'+zone+'/'+seat);
+  $('receipt').textContent=where+' · 예매 번호 '+result.id+' · '+names[result.role]+'에서 발급';
+ }catch(e){$('receipt').textContent=e.message}
+ finally{await sync();pending=false;render()}
+}
+let logRole;
+async function refreshLogs(){
+ if(!$('logs').open)return;
+ try{
+  const d=await(await fetch('/logs/'+logRole)).json();
+  $('lines').textContent=d.lines;$('lines').scrollTop=$('lines').scrollHeight;
+ }catch{$('lines').textContent='로그를 읽을 수 없습니다.'}
+}
+function showLog(role){
+ logRole=role;$('logTitle').textContent=names[role]+' 로그';
+ $('lines').textContent='읽고 있습니다.';$('logs').showModal();refreshLogs();
+}
+async function finish(){
+ try{
+  await post('finish');ended=true;$('end').close();
+  document.body.innerHTML='<main><h1>실습을 마쳤습니다.</h1><p>터미널에서 정리가 끝날 때까지 기다려 주세요.</p></main>';
+ }catch(e){$('end').close();$('receipt').textContent=e.message}
+}
+sync();setInterval(()=>{if(!ended)sync()},1000);setInterval(refreshLogs,3000);
+</script></html>
