@@ -1,9 +1,0 @@
-# Docker가 빌드할 때 이 폴더에서 보낼 파일을 고른다.
-# 먼저 전부 제외하고, 느낌표가 붙은 앱과 화면, 설치 목록, 빌드 설명서만 다시 포함한다.
-# 실습 제어용 Python 파일과 DB용 init.sql은 앱 이미지에 넣지 않는다.
-*
-!app.py
-!index.html
-!healthcheck.py
-!requirements.txt
-!Dockerfile
