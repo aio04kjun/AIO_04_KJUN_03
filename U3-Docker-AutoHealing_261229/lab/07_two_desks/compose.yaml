@@ -1,0 +1,42 @@
+# 7교시 컨테이너와 DB 볼륨을 다른 교시와 구분한다.
+name: day54-07
+
+services:
+  db:
+    # 공식 PostgreSQL 이미지를 내려받는다.
+    image: postgres:17-alpine
+    environment:
+      # 내 PC에서만 쓸 비밀번호다. 아래 PGPASSWORD와 맞춘다.
+      POSTGRES_PASSWORD: class
+    volumes:
+      # DB 컨테이너를 지워도 저장한 번호와 창구 이름은 이 볼륨에 남는다.
+      - tickets:/var/lib/postgresql/data
+    healthcheck:
+      # PostgreSQL이 연결을 받을 수 있는지 3초마다 확인한다.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+
+  api:
+    # 이 폴더의 Dockerfile로 FastAPI 이미지를 만든다.
+    build: .
+    # 터미널에서 이 이름으로 앱 컨테이너를 찾는다.
+    container_name: day54-api-07
+    ports:
+      # 내 PC의 18717번 포트로 들어온 요청을 앱의 8000번 포트로 넘긴다.
+      - "127.0.0.1:18717:8000"
+    environment:
+      # psycopg가 읽는 DB 주소와 계정이다. db는 위의 서비스 이름이다.
+      PGHOST: db
+      PGDATABASE: postgres
+      PGUSER: postgres
+      PGPASSWORD: class
+    depends_on:
+      # 처음 켤 때 DB가 준비될 때까지 기다린다.
+      db:
+        condition: service_healthy
+    # 앱이 오류로 끝나면 세 번까지 다시 켠다. HTTP 오류만으로는 다시 켜지지 않는다.
+    restart: "on-failure:3"
+
+# 7교시 PostgreSQL이 DB 파일을 보관할 볼륨이다.
+volumes:
+  tickets:

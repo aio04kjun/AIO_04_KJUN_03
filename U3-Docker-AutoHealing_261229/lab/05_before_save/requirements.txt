@@ -1,0 +1,7 @@
+# Dockerfile에서 설치한다. PC에는 따로 설치할 필요가 없다.
+# HTTP 요청에서 티켓 번호를 읽는다.
+fastapi==0.168.1
+# FastAPI를 실행한다.
+uvicorn==0.57.0
+# PostgreSQL에 티켓 번호를 저장한다.
+psycopg[binary]==3.2.12
