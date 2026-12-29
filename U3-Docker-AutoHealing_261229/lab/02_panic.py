@@ -30,7 +30,7 @@ def main():
         docker("exec", cid, "python", "-c", signal_code)
     except SystemExit:
         # PID 1이 먼저 끝나면 신호를 보낸 프로그램도 함께 끝날 수 있다.
-        print("신호 명령이 먼저 끝났습니다. 실제 재시작 여부를 Docker에서 확인합니다.")
+        print("신호를 보내던 프로그램이 끝났습니다. Docker가 앱을 다시 켰는지 확인합니다.")
 
     # 검사 중에는 아무것도 재시작하지 않는다. 같은 컨테이너 ID에서 한 번 늘어야 한다.
     wait_for(cid, "healthy", restarts=count + 1)

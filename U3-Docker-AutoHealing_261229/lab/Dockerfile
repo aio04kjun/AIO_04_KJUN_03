@@ -18,7 +18,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip ch
 # PC에서 실행하는 실습 제어 파일은 이미지에 넣지 않는다.
 COPY app.py healthcheck.py index.html ./
 
-# 설치는 끝났다. 앱과 상태 검사는 일반 사용자 권한으로 실행한다.
+# 설치는 끝났다. 앱과 healthcheck.py는 root 권한 없이 실행한다.
 USER 10001:10001
 
 # 앱이 컨테이너 안에서 8000번을 쓴다는 표시다.
@@ -32,5 +32,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=3s --timeout=3s --start-period=6s --retries=2 CMD ["python", "healthcheck.py"]
 
 # 2교시. 컨테이너가 시작될 때 Python이 메인 프로세스(PID 1)가 된다.
-# -u는 로그를 바로 출력한다. 이 프로세스가 종료되면 Compose의 restart 규칙이 적용된다.
+# -u는 로그를 바로 출력한다. 앱이 꺼지면 Docker가 compose.yaml의 restart 설정을 보고 다시 켤지 정한다.
 CMD ["python", "-u", "app.py"]

@@ -56,14 +56,14 @@ def health():
 
 @app.get("/pickups")
 def recent():
-    """직원이 최근에 받아 간 티켓을 확인할 수 있도록 최신 8건을 보낸다."""
+    """마지막으로 저장한 티켓부터 여덟 장까지 화면에 보여 준다."""
     rows = query("SELECT ticket, picked_at FROM pickups ORDER BY picked_at DESC LIMIT 8")
     return [{"ticket": ticket, "at": at} for ticket, at in rows]
 
 
 @app.post("/pickups", status_code=201)
 def pickup(order: Pickup):
-    """입력값을 정리하고 DB에 한 번만 쓴다. 같은 티켓이라면 409를 돌려준다."""
+    """앞뒤 공백을 지우고 영문을 대문자로 바꾼다. 이미 쓴 번호면 409를 보낸다."""
     ticket = order.ticket.strip().upper()
     if not re.fullmatch("[A-Z0-9-]{1,12}", ticket):
         raise HTTPException(400, "영문, 숫자, 붙임표로 1~12자를 입력하세요.")

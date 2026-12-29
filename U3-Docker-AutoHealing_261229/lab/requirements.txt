@@ -1,7 +1,7 @@
 # Dockerfile이 이미지 안에 설치하는 패키지 목록이다. PC용 제어 코드에는 필요 없다.
 # HTTP 요청을 받아 수령 번호를 검사하고 응답을 만든다.
 fastapi==0.168.1
-# 컨테이너 안에서 FastAPI를 8000번 포트로 서비스한다.
+# Uvicorn이 8000번 포트로 들어온 요청을 FastAPI에 넘긴다.
 uvicorn==0.57.0
 # PostgreSQL에 연결한다. binary에는 필요한 실행 라이브러리가 함께 들어 있다.
 psycopg[binary]==3.2.12

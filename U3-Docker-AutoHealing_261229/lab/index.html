@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- app.py의 첫 화면이다. 직원이 티켓 번호를 입력하면 아래 JavaScript가 API로 보낸다.
-     앱 실행 번호가 달라지는지, DB를 읽지 못할 때 버튼이 잠기는지 관찰한다. -->
+<!-- 티켓 번호를 입력하고 버튼을 누르면 아래 JavaScript가 FastAPI로 번호를 보낸다.
+     앱이 다시 켜지면 실행 번호가 바뀐다. DB를 읽을 수 없을 때는 버튼이 잠긴다. -->
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,7 +63,7 @@ footer{color:#556e70;font-size:14px;margin-bottom:30px}
 <article><div class="row"><h2>최근 수령 내역</h2><small>최근 8건</small></div><ol id="list"></ol></article>
 </div>
 <p id="message" role="status">서버를 확인하고 있습니다.</p>
-<footer>이 화면은 2초마다 앱과 DB에 직접 물어봅니다. Docker가 내린 판단은 터미널에서 확인하세요.</footer>
+<footer>2초마다 앱과 DB가 잘 작동하는지 확인합니다. Docker의 검사 결과는 터미널에서 볼 수 있습니다.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -74,7 +74,7 @@ async function read(path){
  if(!res.ok)throw Error();
  return res.json();
 }
-// /live는 앱, /health는 DB 조회까지 확인한다. Docker 상태와 별개로 웹에서 직접 조회한다.
+// /live로 앱이 켜져 있는지, /health로 DB에서 기록을 읽을 수 있는지 확인한다.
 async function refresh(){
  let alive=false;
  try{
@@ -111,7 +111,7 @@ $('form').onsubmit=async e=>{
  }catch{$('reply').textContent='저장됐는지 목록부터 확인하세요.'}
  sending=false;await refresh();$('ticket').focus();
 };
-// 직전 확인이 끝난 뒤 2초를 기다린다. 재시작 후에도 새로 고침 없이 화면이 돌아온다.
+// 한 번 확인하고 2초를 기다린다. 앱이 다시 켜지면 화면도 알아서 바뀐다.
 async function loop(){await refresh();setTimeout(loop,2000)}
 loop();
 </script>
