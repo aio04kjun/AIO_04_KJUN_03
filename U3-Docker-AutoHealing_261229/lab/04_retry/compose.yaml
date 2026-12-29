@@ -1,0 +1,36 @@
+# 4교시 컨테이너와 네트워크를 따로 만든다.
+name: day54-04
+
+services:
+  db:
+    # 공식 이미지를 내려받는다. 처음 켜면 postgres라는 DB가 만들어진다.
+    image: postgres:17-alpine
+    environment:
+      # 실습용 비밀번호다. 아래 앱의 PGPASSWORD와 맞춘다.
+      POSTGRES_PASSWORD: class
+    healthcheck:
+      # PostgreSQL이 연결을 받을 수 있는지 3초마다 확인한다.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+
+  api:
+    # 이 폴더의 Dockerfile로 앱 이미지를 만든다.
+    build: .
+    # docker inspect에서 이 이름으로 컨테이너를 찾는다.
+    container_name: day54-api-04
+    ports:
+      # 내 PC의 18714번 포트를 FastAPI의 8000번 포트에 연결한다.
+      - "127.0.0.1:18714:8000"
+    environment:
+      # psycopg가 읽는 주소와 계정이다. db는 위의 서비스 이름이다.
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: class
+      # 실습에서 이 줄만 바꾼다. 앱이 연결할 DB 이름이다.
+      PGDATABASE: postgres
+    depends_on:
+      # DB가 연결을 받을 준비를 마치면 앱을 켠다.
+      db:
+        condition: service_healthy
+    # 앱이 오류로 끝나면 Docker가 세 번까지 다시 켠다. 처음 켠 한 번은 빼고 센다.
+    restart: "on-failure:3"

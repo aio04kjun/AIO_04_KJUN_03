@@ -1,0 +1,7 @@
+# Dockerfile에서 설치한다. PC에 따로 설치할 필요가 없다.
+# 티켓 번호를 받아 HTTP 응답을 보낸다.
+fastapi==0.168.1
+# FastAPI를 실행한다.
+uvicorn==0.57.0
+# PostgreSQL에 연결해 SELECT 1을 실행한다.
+psycopg[binary]==3.2.12
