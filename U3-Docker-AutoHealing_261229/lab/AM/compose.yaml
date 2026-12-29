@@ -1,0 +1,26 @@
+name: day54-am
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: class
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+
+  api:
+    build: .
+    container_name: day54-api-am
+    ports:
+      - "127.0.0.1:18715:8000"
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: class
+      # 4교시처럼 존재하지 않는 DB 이름으로 바꿔 시작 실패를 재현할 수 있다.
+      PGDATABASE: ${PGDATABASE:-postgres}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "on-failure:3"
