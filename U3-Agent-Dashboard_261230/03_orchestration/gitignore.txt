@@ -1,0 +1,4 @@
+# 개인 키와 로컬 Python 환경은 공유하지 않는다.
+.env
+.venv/
+__pycache__/

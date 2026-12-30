@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 1교시 예시와 2교시 실시간 상담이 함께 쓴다. 서버가 보낸 mode로 화면을 고른다. -->
+<!-- 1~4교시가 함께 쓴다. 서버가 보낸 mode와 storage를 보고 화면을 고른다. -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -41,15 +41,15 @@
       </div>
       <button id="next" disabled>다음 기록 추가 <b aria-hidden="true">＋</b></button>
     </div>
-    <!-- 2교시에는 예시를 넘기는 버튼 대신 직접 문의를 보낸다. -->
+    <!-- 2교시부터 예매 번호와 질문을 직접 보낸다. -->
     <form id="ask" hidden>
-      <div class="meta"><span>예매 상담 에이전트</span><strong id="model"></strong></div>
+      <div class="meta"><span id="role">예매 상담 에이전트</span><strong id="model"></strong><small id="storage" hidden>SQLite에 저장</small></div>
       <div class="fields">
         <label>예매 번호<input id="ticket" value="T102" maxlength="12" required></label>
         <label>질문<input id="question" value="취소하면 얼마를 돌려받나요?" maxlength="300" required></label>
         <button id="send">문의 보내기</button>
       </div>
-      <p>실습 번호 T101 · T102 &nbsp;|&nbsp; 질문을 보내면 OpenAI API 사용료가 발생할 수 있습니다. 개인정보는 넣지 마세요.</p>
+      <p>실습 번호 T101 · T102<span id="cases" hidden> · T103(날짜 미정)</span> &nbsp;|&nbsp; 질문을 보내면 OpenAI API 사용료가 발생할 수 있습니다. 개인정보는 넣지 마세요.</p>
       <p id="notice" role="alert" hidden></p>
     </form>
     <ol id="flow" aria-label="에이전트별 최근 상태"></ol>
@@ -60,6 +60,8 @@
   <div class="tools">
     <h2>운영 이력 <span id="total"></span></h2>
     <div class="filters">
+      <!-- 4교시에는 예매 번호나 내용으로 같은 문의에 속한 기록을 한꺼번에 찾는다. -->
+      <input type="search" id="keyword" aria-label="예매 번호나 내용으로 찾기" placeholder="예매 번호나 내용 검색" hidden>
       <select id="number" aria-label="문의 번호"><option value="">모든 문의</option></select>
       <select id="agent" aria-label="에이전트"><option value="">전체 에이전트</option></select>
       <label><input id="failed" type="checkbox"> 실패만</label>
@@ -80,14 +82,20 @@
 const byId = id => document.getElementById(id);
 const number = byId("number"), agent = byId("agent"), failed = byId("failed");
 const next = byId("next");
+const keyword = byId("keyword");
 let records = [];
 let live = false;
 let sending = false;
+let team = false;
+let stream;
+let names = [];
 
 // 2. 최신순이므로 같은 문의와 이름으로 처음 찾은 기록이 가장 최근 상태다.
-function showFlow(agents) {
-  const last = records[0];
-  if (live) {
+function showFlow() {
+  // 3교시에는 문의 하나를 고르면 다른 문의가 들어와도 그 번호만 따라간다.
+  const last = team && number.value
+    ? records.find(r => String(r.number) === number.value) : records[0];
+  if (live && !team) {
     // 2교시에는 실제 에이전트 하나만 있다. 시작 전에는 기록이 비어 있다.
     byId("flow").hidden = true;
     byId("latest").dataset.state = last?.status || "대기";
@@ -96,11 +104,12 @@ function showFlow(agents) {
       : "대기 중 · 예매 번호와 질문을 입력해 첫 문의를 보내세요.";
     return;
   }
-  byId("current").textContent = "문의 #" + last.number;
+  if (!team) byId("current").textContent = "문의 #" + last.number;
   byId("flow").replaceChildren();
-  for (const name of agents) {
-    const record = records.find(r => r.number === last.number && r.agent === name);
-    const state = record ? record.status : "대기";
+  for (const name of names) {
+    const record = records.find(r => r.number === last?.number && r.agent === name);
+    const skipped = team && last?.status === "실패";
+    const state = record ? record.status : (skipped ? "건너뜀" : "대기");
     const step = document.createElement("li");
     step.dataset.state = state;
     const title = document.createElement("strong");
@@ -110,15 +119,22 @@ function showFlow(agents) {
     step.append(title, status);
     byId("flow").append(step);
   }
-  byId("latest").textContent = last.agent + " · " + last.message;
-  byId("latest").dataset.state = last.status;
+  const prefix = team && last ? "문의 #" + last.number + " · " : "";
+  byId("latest").textContent = last
+    ? prefix + last.agent + " · " + last.message
+    : "예매 번호와 질문을 보내면 각 에이전트가 어디까지 처리했는지 여기에 표시됩니다.";
+  byId("latest").dataset.state = last?.status || "대기";
 }
 
 // 3. 조건에 맞는 행만 표에 넣는다. 원래 기록은 그대로 둔다.
 function showHistory() {
   const rows = byId("rows");
   rows.replaceChildren();
+  // T999가 첫 줄에만 있어도 같은 문의 번호의 실패 기록까지 함께 보여 준다.
+  const query = keyword.value.trim().toLowerCase();
+  const matches = new Set(records.filter(r => r.message.toLowerCase().includes(query)).map(r => r.number));
   for (const r of records) {
+    if (query && !matches.has(r.number)) continue;
     if (number.value && number.value !== String(r.number)) continue;
     if (agent.value && agent.value !== r.agent) continue;
     if (failed.checked && r.status !== "실패") continue;
@@ -132,6 +148,8 @@ function showHistory() {
   byId("empty").hidden = rows.rows.length > 0;
 }
 for (const field of [number, agent, failed]) field.onchange = showHistory;
+keyword.oninput = showHistory;
+number.onchange = () => { showFlow(); showHistory(); };
 
 // 4. 요청이 실패하면 이전 기록은 남기고, 지금 연결이 끊겼음을 알린다.
 function warn(message) {
@@ -143,14 +161,14 @@ function warn(message) {
   byId("send").disabled = true;
 }
 
-// 2교시. 질문을 한 번만 보내고 서버가 답하는 동안에도 이력은 계속 갱신한다.
+// 2~4교시. 답변을 기다리는 동안에도 이력은 계속 갱신한다.
 byId("ask").onsubmit = async event => {
   event.preventDefault();
   if (sending) return;
   sending = true;
   byId("send").disabled = true;
   byId("send").textContent = "답변 기다리는 중";
-  number.value = agent.value = "";
+  number.value = agent.value = keyword.value = "";
   failed.checked = false;
   byId("notice").hidden = true;
   try {
@@ -170,16 +188,24 @@ byId("ask").onsubmit = async event => {
   } finally {
     sending = false;
     byId("send").textContent = "문의 보내기";
-    await refresh();
+    if (!stream) await refresh();
+    else byId("send").disabled = stream.readyState !== EventSource.OPEN;
   }
 };
 
-async function refresh() {
-  try {
-    const response = await fetch("/api/dashboard", {cache:"no-store", signal:AbortSignal.timeout(2500)});
-    if (!response.ok) throw Error();
-    const data = await response.json();
-    live = data.mode === "live";
+function render(data) {
+    names = data.agents;
+    team = data.mode === "team";
+    live = data.mode === "live" || team;
+    if (team) {
+      byId("role").textContent = "예매 상담팀";
+      byId("cases").hidden = false;
+      const saved = data.storage === "SQLite";
+      byId("storage").hidden = keyword.hidden = !saved;
+      byId("foot").textContent = saved
+        ? "기록은 history.db에 남습니다. 문의 번호를 고르면 위쪽에서도 그때의 상태를 볼 수 있습니다."
+        : "새 기록이 생기면 바로 표시합니다. 서버를 끄면 기록이 사라집니다.";
+    }
     byId("demo").hidden = live;
     byId("ask").hidden = !live;
     if (live) {
@@ -198,15 +224,30 @@ async function refresh() {
       for (const id of ids) number.add(new Option("문의 #" + id, id));
       number.value = ids.includes(Number(previous)) ? previous : "";
     }
-    showFlow(data.agents);
+    showFlow();
     showHistory();
-    byId("server").textContent = "FastAPI 연결됨";
+    byId("server").textContent = team ? "실시간 연결됨" : "FastAPI 연결됨";
     byId("server").className = "online";
     byId("checked").textContent = new Date().toTimeString().slice(0,8) + " 확인";
     byId("warning").hidden = true;
     next.disabled = false;
+}
+
+async function refresh() {
+  try {
+    const response = await fetch("/api/dashboard", {cache:"no-store", signal:AbortSignal.timeout(2500)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (data.mode === "team") {
+      // 3~4교시. 처음 연결하거나 다시 연결하면 서버가 현재 기록부터 보낸다.
+      stream = new EventSource("/api/events");
+      stream.onmessage = event => render(JSON.parse(event.data));
+      stream.onerror = () => warn("실시간 연결이 끊겼습니다. 다시 연결하는 동안 마지막 기록을 보여 줍니다.");
+      return;
+    }
+    render(data);
   } catch {
-    warn("새 기록을 가져오지 못했습니다. 마지막으로 받은 화면을 표시합니다.");
+   warn("새 기록을 가져오지 못했습니다. 마지막으로 받은 화면을 표시합니다.");
   }
 }
 
@@ -222,7 +263,8 @@ next.onclick = async () => {
   }
 };
 refresh();
-setInterval(refresh, 3000);
+// 1~2교시는 3초마다 확인한다. 3~4교시는 위에서 연결한 통로로만 받는다.
+setInterval(() => { if (!stream) refresh(); }, 3000);
 </script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+# FastAPI 서버와 브라우저 요청 검사
+fastapi==0.168.1
+uvicorn==0.57.0
+# 모델이 도구를 선택하고 답변을 만드는 데 쓴다.
+langchain==1.7.0
+langchain-openai==1.8.10
+openai==3.69.1
+# 서버에서 .env 설정을 읽는다.
+python-dotenv==1.2.4

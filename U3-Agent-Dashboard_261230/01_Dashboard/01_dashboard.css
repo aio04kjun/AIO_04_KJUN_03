@@ -1,4 +1,4 @@
-/* 1·2교시 대시보드. 상태마다 글자와 색을 함께 바꾼다. */
+/* 1~4교시 대시보드. 상태마다 글자와 색을 함께 바꾼다. */
 :root {
   --ink:#19253b; --muted:#58687f; --line:#dce3ef;
   --blue:#5549dc; --green:#087757; --red:#bc3b35;
@@ -59,7 +59,7 @@ button:disabled {opacity:.55; cursor:wait}
 #flow span {font-size:13px; font-weight:700}
 #latest {background:var(--light); padding:14px 28px; font-size:14px; line-height:1.5; font-weight:600}
 
-/* 2교시에는 예매 번호와 질문을 한 줄에 넣는다. */
+/* 2교시부터 예매 번호와 질문을 한 줄에 넣는다. */
 #ask {padding:24px 28px 14px}
 .fields {display:grid; grid-template-columns:120px 1fr auto; align-items:end; gap:12px; margin-top:18px}
 .fields label {display:grid; margin:0; font-size:13px; font-weight:bold; cursor:default}
@@ -80,6 +80,9 @@ button:disabled {opacity:.55; cursor:wait}
 select {padding:8px 10px; background:white; color:var(--ink); border:1px solid #cfd7e3; border-radius:7px}
 label {gap:5px; margin-left:4px; cursor:pointer}
 input {accent-color:var(--blue); width:16px; height:16px; margin:0}
+/* 4교시에는 저장 위치와 검색칸이 보인다. */
+#storage {margin-left:auto; color:var(--green); font-size:13px; font-weight:700}
+#keyword {font:inherit; width:195px; height:35px; border:1px solid #cfd7e3; border-radius:7px; padding:0 10px}
 .sheet {overflow:auto}
 table {border-collapse:collapse; width:100%; text-align:left; font-size:14px}
 th, td {padding:14px 18px; white-space:nowrap}
@@ -108,6 +111,8 @@ tr:hover td {background:#f7f8fc}
   #flow li:not(:last-child)::after {top:26px; left:15px; width:0; height:14px; border:0; border-left:2px solid var(--line)}
   #latest {padding:14px 18px}
   .filters {gap:6px; font-size:12px}
+  #keyword {width:100%}
+  .meta {flex-wrap:wrap}
   select {padding:8px 5px}
   table, tbody {display:block}
   thead {position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden}
