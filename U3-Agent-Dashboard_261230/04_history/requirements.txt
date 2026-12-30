@@ -1,0 +1,2 @@
+# 2교시와 같은 버전을 쓴다. FastAPI에 실시간 전송 기능도 들어 있다.
+-r ../02_agent/requirements.txt
