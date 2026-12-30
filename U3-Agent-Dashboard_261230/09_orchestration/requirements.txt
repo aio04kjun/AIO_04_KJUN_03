@@ -1,0 +1,2 @@
+# 9교시도 8교시에서 설치한 FastAPI, OpenAI SDK와 같은 버전을 쓴다.
+-r ../08_templates/requirements.txt

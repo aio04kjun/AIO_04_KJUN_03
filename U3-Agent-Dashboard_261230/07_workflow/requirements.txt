@@ -1,0 +1,4 @@
+# 6교시 편집기에 실제 모델을 부르는 OpenAI SDK와 .env를 읽는 패키지를 더한다.
+-r ../06_settings/requirements.txt
+openai==3.69.1
+python-dotenv==1.2.4

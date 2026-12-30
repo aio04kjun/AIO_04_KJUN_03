@@ -1,0 +1,2 @@
+# pip가 7교시와 같은 FastAPI와 OpenAI 패키지를 설치한다. SQLite는 Python에 들어 있다.
+-r ../07_workflow/requirements.txt

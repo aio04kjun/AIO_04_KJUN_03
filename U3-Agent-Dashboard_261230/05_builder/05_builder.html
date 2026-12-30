@@ -1,0 +1,299 @@
+<!doctype html>
+<!-- 5교시. FastAPI가 보내는 편집 화면이다. 아래 script에서 카드를 만들고 옮긴다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>에이전트 편집기 · 티켓데스크</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- 같은 아이콘을 왼쪽 목록과 편집판에서 함께 쓴다. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="ticket"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z"/><path d="M15 6v12" stroke-dasharray="2 3"/></g>
+    <g id="manager"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></g>
+    <g id="lookup"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></g>
+    <g id="policy"><path d="M8 4H5v17h14V4h-3M9 13l2 2 4-5"/><rect x="8" y="2" width="8" height="4" rx="1"/></g>
+    <g id="writer"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></g>
+    <g id="custom"><path d="M12 2q0 10 10 10-10 0-10 10Q12 12 2 12 12 12 12 2ZM19 2v5m-2.5-2.5h5"/></g>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand"><span class="icon"><svg viewBox="0 0 24 24"><use href="#ticket"/></svg></span><b>티켓데스크</b></div>
+  <h1>에이전트 편집기</h1>
+  <span id="state" role="status">불러오는 중</span>
+  <button id="save" class="primary" disabled>배치 저장</button>
+</header>
+
+<main>
+  <aside>
+    <h2>에이전트 추가</h2>
+    <p>끌어서 놓거나 눌러서 추가하세요.</p>
+    <div id="palette"></div>
+    <a href="/api/agents" target="_blank" rel="noopener">저장한 JSON 보기 ↗</a>
+  </aside>
+  <section aria-label="에이전트 편집판">
+    <div class="tools">
+      <strong>편집판</strong><span id="count">0개</span>
+      <button id="undo" disabled>↶ 실행 취소</button>
+      <button id="arrange" disabled>자동 정렬</button>
+    </div>
+    <div id="frame">
+      <div id="board"></div>
+    </div>
+    <!-- 빈 화면에서만 예시를 불러올 수 있다. 작성하던 카드를 지우지 않는다. -->
+    <div id="empty" hidden>
+      <svg viewBox="0 0 228 104" width="196" aria-hidden="true">
+        <path d="M58 47h33q12 0 12 12v10q0 10 12 10h47" stroke="#9994e9" stroke-dasharray="4 6"/>
+        <rect x="15" y="21" width="74" height="52" rx="12" fill="white" stroke="#d6daea"/>
+        <use href="#manager" x="40" y="35" stroke="#574bdd"/>
+        <rect x="132" y="54" width="74" height="46" rx="10" stroke="#a49ff4" stroke-dasharray="5 6" fill="#efeeff"/>
+        <g transform="rotate(9 168 30)">
+          <rect x="132" y="7" width="74" height="48" rx="11" fill="#5b50e5" stroke="none"/>
+          <use x="157" y="19" href="#writer" stroke="white"/>
+        </g>
+        <path d="m180 40 24 18-12 1-6 11z" fill="#202a45" stroke="white" stroke-width="2.5"/>
+      </svg>
+      <h2>첫 에이전트를 놓아 보세요</h2>
+      <p>목록에서 원하는 역할을 끌어오세요.<br>카드를 누르면 이름과 역할을 바꿀 수 있어요.</p>
+      <button id="example">예매 상담팀 4개 배치</button>
+    </div>
+    <div id="hint" role="status" hidden></div>
+  </section>
+</main>
+
+<!-- 카드 한 장을 눌렀을 때만 열린다. 확인하기 전까지 원래 값은 그대로 둔다. -->
+<dialog id="editor" aria-labelledby="title">
+  <form id="form">
+    <h2 id="title">에이전트 편집</h2>
+    <label>이름<input id="name" maxlength="30" required></label>
+    <label>맡은 일<textarea id="role" rows="4" maxlength="160" required></textarea></label>
+    <div class="actions">
+      <button id="remove" type="button">삭제</button>
+      <button id="cancel" type="button">취소</button>
+      <button class="primary" type="submit">적용</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// 1. 왼쪽 목록은 그대로 두고, 편집판에 놓은 카드만 agents에 담는다.
+const el = id => document.getElementById(id);
+const board = el("board"), frame = el("frame"), editor = el("editor");
+const types = {
+  manager: ["오케스트레이터", "문의에 맞춰 일을 나누고 결과를 모읍니다."],
+  lookup:  ["예매 조회", "예매 번호로 공연 이름과 티켓 수를 찾습니다."],
+  policy:  ["취소 규정 확인", "공연 날짜에 따라 취소 수수료를 확인합니다."],
+  writer:  ["답변 작성", "예매 내역과 환불액을 정리해 답합니다."],
+  custom:  ["새 에이전트", "카드를 눌러 맡을 일을 적어 주세요."]
+};
+let agents = [], saved = "[]", selected = null;
+const past = [];
+
+function remember() {
+  // 실수로 지웠을 때도 이전 배치를 다시 꺼낼 수 있다.
+  past.push(JSON.stringify(agents));
+  if (past.length > 30) past.shift();
+}
+
+function makeAgent(kind, x, y) {
+  const [name, role] = types[kind];
+  return {id: crypto.randomUUID(), kind, name, role, x, y};
+}
+
+// 2. 카드와 목록의 모양은 같다. 입력한 이름과 설명은 글자로만 붙인다.
+function card(agent) {
+  const button = document.createElement("button");
+  button.className = "card " + agent.kind;
+  button.innerHTML = '<span class="icon"><svg viewBox="0 0 24 24"><use/></svg></span>' +
+                     '<strong></strong><span class="grip" aria-hidden="true"></span><small></small>';
+  button.querySelector("use").setAttribute("href", "#" + agent.kind);
+  button.querySelector("strong").textContent = !agent.id && agent.kind === "custom" ? "직접 만들기" : agent.name;
+  button.querySelector("small").textContent = agent.role;
+  button.title = agent.name + " · " + agent.role;
+  button.onpointerdown = event => startDrag(event, agent);
+  button.onclick = event => {
+    if (button.moved && event.detail !== 0) return;
+    if (agent.id) edit(agent);
+    else add(agent.kind);
+  };
+  return button;
+}
+
+function render() {
+  board.replaceChildren();
+  for (const agent of agents) {
+    const button = card(agent);
+    button.style.left = agent.x + "px";
+    button.style.top = agent.y + "px";
+    board.append(button);
+  }
+  el("empty").hidden = agents.length > 0;
+  el("count").textContent = agents.length + "개";
+  el("undo").disabled = !past.length;
+  el("arrange").disabled = !agents.length;
+  el("state").textContent = JSON.stringify(agents) === saved ? "저장됨" : "저장 전";
+}
+
+// 3. 누르면 빈자리를 찾고 끌어 오면 놓은 위치에 만든다. 중복된 이름도 id로 구분한다.
+function slot(index) {
+  const columns = Math.max(1, Math.min(6, Math.floor((frame.clientWidth - 12) / 256)));
+  return {x: 20 + index % columns * 256, y: 20 + Math.floor(index / columns) * 132};
+}
+
+function add(kind, point) {
+  if (agents.length >= 24) return alert("카드는 24개까지 놓을 수 있습니다.");
+  if (!point) {
+    let i = 0;
+    do { point = slot(i++); }
+    while (point.y < 3900 && agents.some(a => Math.abs(a.x - point.x) < 232 && Math.abs(a.y - point.y) < 108));
+  }
+  remember();
+  const agent = makeAgent(kind, point.x, point.y);
+  agents.push(agent);
+  render();
+  board.lastChild.scrollIntoView({block:"nearest", inline:"nearest"});
+  if (kind === "custom") edit(agent);
+}
+
+// 4. 마우스와 터치 모두 같은 방식으로 움직인다. 놓기 전에는 미리 보기만 옮긴다.
+function startDrag(event, agent) {
+  if (event.button !== 0 || !event.isPrimary) return;
+  const button = event.currentTarget;
+  button.moved = false;
+  button.setPointerCapture(event.pointerId);
+  const box = button.getBoundingClientRect();
+  const dx = agent.id ? event.clientX - box.left : 116;
+  const dy = agent.id ? event.clientY - box.top : 54;
+  let ghost;
+
+  button.onpointermove = move => {
+    if (!ghost) {
+      if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) < 5) return;
+      button.moved = true;
+      ghost = button.cloneNode(true);
+      ghost.classList.add("ghost");
+      document.body.append(ghost);
+      button.classList.add("moving");
+      frame.classList.add("target");
+    }
+    ghost.style.left = move.clientX - dx + "px";
+    ghost.style.top = move.clientY - dy + "px";
+  };
+
+  button.onpointerup = button.onpointercancel = end => {
+    button.onpointermove = button.onpointerup = button.onpointercancel = null;
+    if (!ghost) return;
+    ghost.remove();
+    button.classList.remove("moving");
+    frame.classList.remove("target");
+    const view = frame.getBoundingClientRect();
+    if (end.type === "pointercancel" || end.clientX < view.left || end.clientX >= view.right ||
+        end.clientY < view.top || end.clientY >= view.bottom) return;
+
+    // 편집판 왼쪽 위의 좌표를 뺀다. 스크롤해도 같은 칸에 떨어진다.
+    const rect = board.getBoundingClientRect();
+    const right = Math.min(1600, frame.scrollLeft + frame.clientWidth - 232);
+    const bottom = Math.min(4000, frame.scrollTop + frame.clientHeight - 108);
+    const x = Math.max(0, Math.min(right, Math.round(end.clientX - rect.left - dx)));
+    const y = Math.max(0, Math.min(bottom, Math.round(end.clientY - rect.top - dy)));
+    if (!agent.id) return add(agent.kind, {x, y});
+
+    remember();
+    agent.x = x;
+    agent.y = y;
+    render();
+  };
+}
+
+// 5. 이름과 역할을 고치거나 선택한 카드 한 장만 지운다.
+function edit(agent) {
+  selected = agent;
+  el("name").value = agent.name;
+  el("role").value = agent.role;
+  editor.showModal();
+  el("name").select();
+}
+el("form").onsubmit = event => {
+  event.preventDefault();
+  const name = el("name").value.trim(), role = el("role").value.trim();
+  if (!name || !role) return alert("이름과 맡은 일을 모두 적어 주세요.");
+  remember();
+  selected.name = name;
+  selected.role = role;
+  editor.close();
+  render();
+};
+el("cancel").onclick = () => editor.close();
+el("remove").onclick = () => {
+  remember();
+  agents = agents.filter(a => a.id !== selected.id);
+  editor.close();
+  render();
+};
+el("undo").onclick = () => {
+  agents = JSON.parse(past.pop());
+  render();
+};
+el("arrange").onclick = () => {
+  remember();
+  agents.forEach((agent, i) => Object.assign(agent, slot(i)));
+  frame.scrollTo(0, 0);
+  render();
+};
+el("example").onclick = () => {
+  remember();
+  for (const kind of ["manager", "lookup", "policy", "writer"]) {
+    const {x, y} = slot(agents.length);
+    agents.push(makeAgent(kind, x, y));
+  }
+  frame.scrollTo(0, 0);
+  render();
+};
+
+// 6. 배치 저장을 눌렀을 때만 파일을 바꾼다. 실패해도 편집 중인 카드는 남긴다.
+el("save").onclick = async () => {
+  const body = JSON.stringify(agents);
+  el("save").disabled = true;
+  el("state").textContent = "저장 중";
+  try {
+    const response = await fetch("/api/agents", {
+      method:"PUT", headers:{"Content-Type":"application/json"}, body
+    });
+    if (!response.ok) throw Error();
+    saved = body;
+    el("state").textContent = body === JSON.stringify(agents) ? "저장됨" : "저장 전";
+  } catch {
+    el("state").textContent = "저장 실패";
+    alert("배치를 저장하지 못했습니다. 서버가 켜져 있는지 확인하고 다시 저장하세요.");
+  } finally {
+    el("save").disabled = false;
+  }
+};
+
+async function load() {
+  try {
+    const response = await fetch("/api/agents", {cache:"no-store"});
+    if (!response.ok) throw Error();
+    agents = await response.json();
+    saved = JSON.stringify(agents);
+    for (const [kind, [name, role]] of Object.entries(types)) {
+      el("palette").append(card({kind, name, role}));
+    }
+    el("save").disabled = false;
+    render();
+  } catch {
+    el("state").textContent = "불러오기 실패";
+    el("hint").textContent = "서버를 확인한 뒤 화면을 새로 고쳐 주세요.";
+    el("hint").hidden = false;
+  }
+}
+window.onbeforeunload = event => {
+  if (JSON.stringify(agents) !== saved) event.preventDefault();
+};
+load();
+</script>
+</body>
+</html>

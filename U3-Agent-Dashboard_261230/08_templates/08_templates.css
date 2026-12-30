@@ -1,0 +1,66 @@
+/* 8교시. 앞 교시의 편집판 위에 템플릿 목록을 두고 이력은 실행 번호별로 펼친다. */
+header > button, #state {white-space:nowrap}
+#current, .entry strong, .entry small {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0}
+.brand {flex:none}
+#history {display:flex; align-items:center; gap:6px}
+#history svg {width:18px; height:18px}
+section {grid-template-rows:auto auto auto minmax(175px,1fr) auto}
+.library {display:flex; align-items:center; gap:8px; padding:13px 20px; border-bottom:1px solid var(--line)}
+.library label {margin:0 6px 0 0}
+.library select {min-width:0; width:min(32vw,320px); background:white; border:1px solid #bbc5d6;
+  border-radius:7px; padding:8px; color:var(--ink); font:inherit; font-size:14px}
+.library button, #log button:not(.entry) {padding:8px 12px; font-size:13px; white-space:nowrap}
+#saveTemplate,#restore {color:#4539c4; border-color:#cbc5f4; background:#f4f3ff}
+#saveTemplate:hover:enabled,#restore:hover:enabled {background:#e5e2fc}
+.tools {min-height:46px}
+#empty {top:52%}
+#saveError {color:#982e26}
+#naming .actions {margin-top:16px; padding:15px 0 0; justify-content:flex-end}
+#log {width:min(700px,95vw); padding:0; max-height:90dvh}
+#log > .top {position:sticky; top:0; background:white; z-index:1}
+#closeLog, #restore {margin-left:auto}
+#listing,#record {padding:16px 22px 20px}
+#searchForm,#pages {display:flex; gap:8px; align-items:center; justify-content:center}
+#pages {padding-top:12px; font-size:13px}
+#searchForm input {padding:7px 10px; font-size:14px}
+#rows {margin-top:14px; color:var(--sub); font-size:14px; line-height:1.65}
+.entry {width:100%; border:0; border-radius:0; border-top:1px solid var(--line); display:grid;
+  grid-template-columns:56px minmax(0,1fr) auto; gap:3px 10px; padding:14px 0; align-items:center; text-align:left}
+.entry b {font-size:12px; text-align:center; border-radius:6px; background:#edf1fa; padding:3px 0; color:#443fa5}
+.entry[data-state="완료"] b {background:#e2f6ed; color:#075340}
+.entry[data-state="실패"] b,.entry[data-state="중단"] b {background:#ffede8; color:#982e26}
+.entry strong {color:var(--ink); font-size:15px}
+.entry small {font-weight:400; font-size:13px; grid-column:2}
+.entry time,.entry span {font-size:12px; text-align:right; font-weight:400; font-variant-numeric:tabular-nums}
+.entry span {color:var(--blue); font-weight:bold}
+#record {overflow-wrap:anywhere; line-height:1.65}
+#record details {font-size:13px; color:var(--blue); margin-top:6px}
+#record summary {cursor:pointer}
+#record details pre {color:var(--ink)}
+#record article > pre:last-child {font-weight:500}
+@media(max-width:880px){
+  .library select {flex:1}
+  .library {padding:10px 12px}
+  .library button {padding:8px}
+  #guide {overflow-wrap:anywhere}
+  header {padding:0 12px}
+}
+@media(max-width:740px){
+  #history svg,.library label,#state {display:none}
+  #history,#save,.library button {padding:7px; font-size:12px}
+  .library select {padding:6px; font-size:13px}
+  #save {margin-left:auto}
+  .library {padding:8px 10px; gap:5px}
+  .tools {min-height:38px; flex-wrap:wrap}
+  #listing,#record {padding:12px}
+  .entry {grid-template-columns:49px minmax(0,1fr) auto; gap:5px}
+  .entry time {grid-column:2; grid-row:3; text-align:left}
+  #empty {top:55%}
+}
+@media(max-width:470px){
+  .brand, .tools strong {display:none}
+  #current {font-size:14px}
+  header {padding:0 7px}
+  #palette .card {padding:5px}
+  #palette .icon {display:none}
+}

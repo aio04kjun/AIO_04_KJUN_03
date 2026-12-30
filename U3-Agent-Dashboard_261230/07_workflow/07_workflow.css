@@ -1,0 +1,56 @@
+/* 7교시. 기존 편집판에 연결점과 화살표, 실행할 글과 결과 창을 덧붙인다. */
+#save {font-size:13px}
+#run {min-width:86px}
+#import6 {font-size:13px; color:var(--blue); padding:7px 10px}
+section {grid-template-rows:49px auto minmax(160px,1fr) auto; overflow:auto}
+.tools {border:0}
+#guide {border-bottom:1px solid var(--line); color:#46488a; font-size:13px; line-height:1.5; padding:0 20px 10px}
+#resultsBtn {color:var(--blue)}
+#board {min-width:100%; min-height:100%}
+.node {position:absolute; width:232px; height:108px}
+.node .card {inset:0}
+.node.chosen .card {border-color:var(--blue); outline:3px solid #d9d4ff}
+#wires {position:absolute; inset:0; width:1px; height:1px; pointer-events:none; overflow:visible; color:var(--blue); stroke-width:2.5}
+#wires line {stroke-dasharray:5 5}
+.port {position:absolute; top:43px; width:22px; height:22px; display:grid; place-items:center;
+  border-radius:50%; padding:0; line-height:1; z-index:1; border:2px solid var(--blue); font:600 17px/1 Arial; touch-action:none}
+.port.out {right:-11px; background:var(--blue); color:white; cursor:crosshair}
+.port.in {left:-11px; color:var(--blue)}
+.port.in::before {content:""; border:5px solid transparent; border-left:7px solid; margin-left:7px}
+.port.out:hover:enabled, .chosen .out {background:#312a9c}
+#empty {top:45%}
+.question {border-top:1px solid var(--line); padding:10px 20px; background:white}
+.question label {margin:0 0 6px; font-size:13px}
+#question {display:block; padding:8px 10px; font-size:14px; min-height:46px; max-height:25vh}
+#cost {margin-top:4px; font-size:12px}
+#results {width:min(610px,95vw); padding:0}
+#closeRun {margin-left:auto; padding:6px 12px}
+#steps {padding:15px 20px; max-height:68dvh; overflow:auto; line-height:1.6}
+article {padding:14px 0}
+article + article {border-top:1px dashed #b2bcd1}
+article h3 {margin:0; font-size:16px}
+article small {color:var(--sub)}
+article h4 {margin:10px 0 4px; color:var(--sub); font-size:13px}
+pre {font:inherit; font-size:14px; padding:10px; margin:0; background:#f3f5fa; border-radius:7px;
+     white-space:pre-wrap; overflow-wrap:anywhere}
+article[data-state="완료"] pre:last-child {color:#075340; background:#e9f8f2}
+article[data-state="실패"] pre:last-child {color:#982e26; background:#fff1ea}
+@media(max-width:740px){
+  #import6 {position:absolute; top:9px; right:132px; padding:3px 6px; font-size:12px}
+  #run {min-width:60px; padding:8px; font-size:13px}
+  header {gap:6px}
+  .tools {padding:0 10px; gap:5px}
+  .tools button {font-size:12px; padding:6px}
+  .tools strong {font-size:13px}
+  #guide {padding:0 12px 6px; font-size:12px}
+  .question {padding:6px 12px}
+  #question {height:48px; font-size:13px; padding:4px 8px}
+  .question label, #empty svg, #empty p {display:none}
+  #empty {top:43%}
+  section {grid-template-rows:40px auto minmax(150px,1fr) auto}
+}
+@media(max-width:370px){
+  #import6 {position:static; margin-top:6px}
+  .brand {display:none}
+  .tools strong {display:none}
+}

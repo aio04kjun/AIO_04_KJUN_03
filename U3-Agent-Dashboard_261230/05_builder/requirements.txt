@@ -1,0 +1,4 @@
+# 5교시에는 FastAPI와 Uvicorn을 쓴다. 1교시와 버전을 맞춘다.
+-r ../01_dashboard/requirements.txt
+# FastAPI가 받은 카드의 이름과 좌표를 검사한다. SQLite는 Python에 들어 있다.
+pydantic==2.14.4

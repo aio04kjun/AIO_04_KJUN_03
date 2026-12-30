@@ -1,0 +1,963 @@
+<!doctype html>
+<!-- 9교시. 오케스트레이터와 서브에이전트를 직접 연결하고 질문에 맞는 카드만 실행한다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오케스트레이터 · 티켓데스크</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/settings.css">
+  <link rel="stylesheet" href="/workflow.css">
+  <link rel="stylesheet" href="/templates.css">
+  <link rel="stylesheet" href="/orchestration.css">
+</head>
+<body>
+<!-- 같은 아이콘을 왼쪽 목록과 편집판에서 함께 쓴다. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="ticket"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z"/><path d="M15 6v12" stroke-dasharray="2 3"/></g>
+    <g id="manager"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></g>
+    <g id="lookup"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></g>
+    <g id="policy"><path d="M8 4H5v17h14V4h-3M9 13l2 2 4-5"/><rect x="8" y="2" width="8" height="4" rx="1"/></g>
+    <g id="writer"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></g>
+    <g id="venue"><path d="M3 21h18M5 18V7h14v11M8 3h8M9 11h6M9 15h6"/></g>
+    <g id="custom"><path d="M12 2q0 10 10 10-10 0-10 10Q12 12 2 12 12 12 12 2ZM19 2v5m-2.5-2.5h5"/></g>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand"><span class="icon"><svg viewBox="0 0 24 24"><use href="#ticket"/></svg></span><b>티켓데스크</b></div>
+  <h1 id="current">새 작업</h1>
+  <span id="state" role="status">불러오는 중</span>
+  <button id="save" disabled>임시 저장</button>
+  <button id="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>실행 이력</button>
+  <button id="run" class="primary" disabled>▶ 실행</button>
+</header>
+
+<main>
+  <aside>
+    <h2>에이전트 추가</h2>
+    <p>끌어서 놓거나 눌러서 추가하세요.</p>
+    <div id="palette"></div>
+    <div class="links">
+      <a href="http://127.0.0.1:18728/" target="_blank" rel="noopener">8교시 편집기 ↗</a>
+    </div>
+  </aside>
+  <section aria-label="에이전트 편집판">
+    <div class="library">
+      <label for="pick">템플릿</label>
+      <select id="pick">
+        <optgroup label="내 템플릿" id="mine"></optgroup>
+        <optgroup label="이전 수업"><option value="last">8교시 카드만 가져오기</option></optgroup>
+        <optgroup label="예시"><option value="blank">빈 편집판</option><option value="ticket" selected>예매 상담</option><option value="parking">주차 문의</option></optgroup>
+      </select>
+      <button id="openTemplate" disabled>불러오기</button>
+      <button id="saveTemplate" disabled>템플릿 저장</button>
+    </div>
+    <div class="tools">
+      <strong>에이전트</strong><span id="count">0개</span>
+      <button id="resultsBtn" hidden>결과 보기</button>
+      <button id="undo" disabled>↶ 실행 취소</button>
+      <button id="arrange" disabled>자동 정렬</button>
+    </div>
+    <div id="guide" role="status"></div>
+    <div id="frame">
+      <div id="board"></div>
+    </div>
+    <div class="question">
+      <div class="modeRow"><label for="question">예매 내역과 질문을 한 번에 입력하세요</label>
+        <select id="mode" aria-label="실행 방식"><option value="practice">연습 · 무료</option><option value="openai">OpenAI · 유료</option></select></div>
+      <textarea rows="3" id="question" maxlength="6000" placeholder="언제, 어디서 열리는 공연을 얼마에 예매했나요? 마지막에 궁금한 내용을 적어 주세요."></textarea>
+      <p id="cost"></p>
+    </div>
+    <!-- 빈 화면에서만 예시를 불러올 수 있다. 작성하던 카드를 지우지 않는다. -->
+    <div id="empty" hidden>
+      <svg viewBox="0 0 228 104" width="196" aria-hidden="true">
+        <path d="M58 47h33q12 0 12 12v10q0 10 12 10h47" stroke="#9994e9" stroke-dasharray="4 6"/>
+        <rect x="15" y="21" width="74" height="52" rx="12" fill="white" stroke="#d6daea"/>
+        <use href="#manager" x="40" y="35" stroke="#574bdd"/>
+        <rect x="132" y="54" width="74" height="46" rx="10" stroke="#a49ff4" stroke-dasharray="5 6" fill="#efeeff"/>
+        <g transform="rotate(9 168 30)">
+          <rect x="132" y="7" width="74" height="48" rx="11" fill="#5b50e5" stroke="none"/>
+          <use x="157" y="19" href="#writer" stroke="white"/>
+        </g>
+        <path d="m180 40 24 18-12 1-6 11z" fill="#202a45" stroke="white" stroke-width="2.5"/>
+      </svg>
+      <h2>오케스트레이터부터 놓아 보세요</h2>
+      <p>왼쪽 목록에서 끌어 놓거나 카드를 누르세요.</p>
+      <button id="example">예매 상담 예시 열기</button>
+    </div>
+    <div id="hint" role="status" hidden></div>
+  </section>
+</main>
+
+<!-- 카드 생성은 이 창에서 생성 버튼을 누른 뒤에만 이뤄진다. -->
+<dialog id="choice" aria-labelledby="askTitle">
+  <h2 id="askTitle">이 일을 맡을 카드가 없습니다</h2>
+  <p id="picked"></p>
+  <div id="proposals"></div>
+  <p id="capacity"></p>
+  <div class="actions"><button id="stop">취소</button><button id="keep">현재 구성으로 계속</button><button id="create" class="primary">에이전트 생성</button></div>
+</dialog>
+
+<!-- 템플릿 이름은 따로 묻는다. 새 이름을 쓰면 원본도 목록에 남는다. -->
+<dialog id="naming" aria-labelledby="saveHeading">
+  <form id="nameForm">
+    <h2 id="saveHeading">템플릿 저장</h2>
+    <label>템플릿 이름<input id="templateName" required maxlength="50" placeholder="예매 확인 문자" autocomplete="off"></label>
+    <p>카드 설정과 연결선, 처음 입력한 글을 저장합니다. API 키는 저장하지 않습니다.</p>
+    <p role="alert" id="saveError"></p>
+    <div class="actions"><button type="button" id="cancelName">취소</button><button class="primary" id="saveName">저장</button></div>
+  </form>
+</dialog>
+
+<!-- 실행 번호를 누르면 그때 썼던 카드와 단계별 답변을 읽는다. -->
+<dialog id="log" aria-labelledby="logTitle">
+  <div class="top"><h2 id="logTitle">실행 이력</h2><button id="closeLog">닫기</button></div>
+  <div id="listing">
+    <form id="searchForm">
+      <input id="query" type="search" aria-label="템플릿 이름이나 질문 검색" placeholder="템플릿 이름이나 질문으로 찾기">
+      <button>검색</button>
+    </form>
+    <div id="rows"></div>
+    <div id="pages"><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></div>
+  </div>
+  <div id="detail" hidden>
+    <div class="top"><button id="back">‹ 목록</button><button id="restore">이 설정으로 편집</button></div>
+    <div id="record"></div>
+  </div>
+</dialog>
+
+<!-- 실행하는 동안에는 각 단계의 답변을 바로 띄운다. 닫아도 실행 이력에서 다시 볼 수 있다. -->
+<dialog id="results" aria-labelledby="runTitle">
+  <div class="top"><h2 id="runTitle" role="status">실행 결과</h2><button id="closeRun">닫기</button></div>
+  <div id="steps"></div>
+</dialog>
+
+<!-- 비밀번호 입력칸은 열 때마다 비운다. 키를 다시 화면에 가져오지 않는다. -->
+<dialog id="editor" aria-labelledby="title">
+  <form id="form" autocomplete="off">
+    <div class="top">
+      <span id="badge" class="icon"><svg viewBox="0 0 24 24"><use/></svg></span>
+      <h2 id="title">에이전트 연결</h2>
+      <button type="button" id="cancel" aria-label="닫기">×</button>
+    </div>
+    <div class="inputs">
+      <div class="pair">
+        <label>이름<input id="name" maxlength="30" required></label>
+        <label>OpenAI 모델
+          <select id="model">
+            <option>gpt-5.4-mini</option>
+            <option>gpt-5-mini</option>
+            <option>gpt-5.4</option>
+          </select>
+        </label>
+      </div>
+      <label>맡은 일<input id="role" maxlength="160" required></label>
+      <label id="materialRow">담당 분야
+        <select id="material">
+          <option value="자동">맡은 일에서 자동으로 선택</option>
+          <option value="예매">예매일, 번호, 공연명, 장수, 좌석</option>
+          <option value="결제">결제 금액</option>
+          <option value="공연">공연 날짜, 시간, 장소</option>
+          <option value="취소">취소 수수료</option>
+          <option value="주차">주차 시간과 요금</option>
+          <option value="없음">자료 보내지 않기</option>
+        </select>
+      </label>
+      <div class="row">
+        <label for="key">OpenAI API 키</label>
+        <span id="keyState"></span>
+        <label id="forgetRow" hidden><input type="checkbox" id="forget">등록한 키 지우기</label>
+      </div>
+      <input id="key" type="password" autocomplete="new-password" maxlength="512" spellcheck="false" aria-describedby="keyNote">
+      <p id="keyNote">카드에 등록한 키는 공통 키보다 먼저 쓰이며 서버를 끄면 사라집니다.</p>
+      <div class="row">
+        <label for="prompt">프롬프트</label>
+        <button type="button" id="sample">예시 넣기</button>
+      </div>
+      <textarea id="prompt" maxlength="2000" rows="5" placeholder="어떤 자료를 읽고 어떻게 답할지 적으세요."></textarea>
+      <div class="row note"><span>API 키는 위의 키 입력칸에만 넣으세요.</span><output id="length"></output></div>
+      <p id="error" role="alert" hidden></p>
+    </div>
+    <div class="actions">
+      <button id="remove" type="button">삭제</button>
+      <button id="discard" type="button">취소</button>
+      <button id="apply" class="primary" type="submit">설정 저장</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// 1. 왼쪽 목록은 그대로 두고, 편집판에 놓은 카드만 agents에 담는다.
+const el = id => document.getElementById(id);
+const board = el("board"), frame = el("frame"), editor = el("editor");
+const types = {
+  manager: ["오케스트레이터", "일을 나누고 답을 모읍니다."],
+  lookup: ["예매 조회", "예매 내역을 확인합니다."],
+  writer: ["결제 내역", "결제 금액을 확인합니다."],
+  venue: ["공연 안내", "공연 날짜와 시간, 장소를 봅니다."],
+  policy: ["취소 규정", "취소 수수료를 확인합니다."],
+  custom: ["새 에이전트", "맡을 일을 직접 적어 주세요."]
+};
+let agents = [], saved = "", selected = null, activeName = "";
+const past = [];
+let common = false, source = null, running = false;
+const guide = el("guide");
+const results = el("results");
+let registered = []; // 키 값 대신 키가 등록된 카드의 id만 갖고 있다.
+
+function remember() {
+  // 실수로 지웠을 때도 이전 배치를 다시 꺼낼 수 있다.
+  past.push(JSON.stringify(agents));
+  if (past.length > 30) past.shift();
+}
+
+function makeAgent(kind, x, y) {
+  const [name, role] = types[kind];
+  return {id: crypto.randomUUID(), kind, name, role, x, y, model:"gpt-5.4-mini", prompt:kind==="custom"?"":role, manager_id:null};
+}
+
+// 2. 카드와 목록의 모양은 같다. 입력한 이름과 설명은 글자로만 붙인다.
+function card(agent) {
+  const button = document.createElement("button");
+  button.className = "card " + agent.kind;
+  button.innerHTML = '<span class="icon"><svg viewBox="0 0 24 24"><use/></svg></span>' +
+                     '<strong></strong><span class="grip" aria-hidden="true"></span><small></small>';
+  button.querySelector("use").setAttribute("href", "#" + agent.kind);
+  button.querySelector("strong").textContent = !agent.id && agent.kind === "custom" ? "직접 만들기" : agent.name;
+  button.querySelector("small").textContent = agent.role;
+  if (agent.id) {
+    const info = document.createElement("span");
+    info.className = "info";
+    const keyInfo = registered.includes(agent.id) ? "개별 키" : common ? "공통 키" : "키 없음";
+    const label = agent.kind==="manager" ? "질문 분석과 답변 정리" : agent.manager_id ? "대기" : "연결 안 됨";
+    info.textContent = label + (el("mode").value==="practice" ? "" : " · "+keyInfo);
+    button.append(info);
+  }
+  button.title = agent.name + " · " + agent.role;
+  button.onpointerdown = event => startDrag(event, agent);
+  button.onclick = event => {
+    if (button.moved && event.detail !== 0) return;
+    if (agent.id && source) connect(agent);
+    else if (agent.id) edit(agent);
+    else add(agent.kind);
+  };
+  return button;
+}
+
+function render() {
+  source = null;
+  if (!running) el("resultsBtn").hidden = true;
+  board.replaceChildren();
+  board.style.minWidth = Math.max(0, ...agents.map(a => a.x + 268)) + "px";
+  board.style.minHeight = Math.max(0, ...agents.map(a => a.y + 136)) + "px";
+  const wires = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  wires.id = "wires";
+  board.append(wires);
+  for (const agent of agents) {
+    const node = document.createElement("div");
+    node.className = "node";
+    node.dataset.id = agent.id;
+    node.style.left = agent.x + "px";
+    node.style.top = agent.y + "px";
+    node.append(card(agent));
+
+
+    // 카드를 누르면 설정을 연다. 양쪽의 점은 선을 연결할 때만 쓴다.
+    const port = document.createElement("button");
+    if (agent.kind === "manager") {
+      port.className = "port out";
+      port.textContent = "+";
+      port.title = "서브에이전트 연결";
+      port.onpointerdown = e => startWire(e,agent);
+      port.onclick = e => {if (e.detail===0) selectSource(agent);};
+    } else {
+      port.className = "port in" + (agent.manager_id?" linked":"");
+      port.textContent = agent.manager_id ? "×" : "";
+      port.title = agent.name + (agent.manager_id ? " 연결 끊기" : " 연결");
+      port.onclick = () => {
+        if (source) return connect(agent);
+        if (!agent.manager_id) return tell("먼저 오케스트레이터의 +를 누르세요.");
+        remember();
+        agent.manager_id = null;
+        render();
+      };
+    }
+    port.setAttribute("aria-label",port.title);
+    node.append(port);
+    board.append(node);
+    const manager = agents.find(a=>a.id===agent.manager_id);
+    if (manager) drawLine(manager,agent);
+  }
+  const n = agents.filter(a=>a.manager_id).length;
+  tell(n ? n+"개 연결 · 오케스트레이터가 질문에 맞는 카드를 골라 필요한 내용만 보냅니다."
+         : "오케스트레이터의 +를 누르고 일을 맡길 카드를 누르세요.");
+  el("cost").textContent = el("mode").value==="practice" ?
+    "연습에서는 예매 한 건을 다룹니다. 내역을 적고 마지막 문장에 질문을 쓰세요." :
+    "질문 분석과 자료가 있는 카드에만 사용료가 듭니다. 실제 개인정보는 입력하지 마세요.";
+  el("empty").hidden = agents.length > 0;
+  el("count").textContent = agents.length + "개";
+  el("undo").disabled = !past.length;
+  el("arrange").disabled = !agents.length;
+  updateName();
+}
+
+// 3. 누르면 빈자리를 찾고 끌어 오면 놓은 위치에 만든다. 중복된 이름도 id로 구분한다.
+function slot(index) {
+  const columns = Math.max(1, Math.min(6, Math.floor((frame.clientWidth - 10) / 308)));
+  return {x: 34 + index % columns * 308, y: 24 + Math.floor(index / columns) * 152};
+}
+
+function add(kind, point) {
+  if (kind==="manager" && agents.some(a=>a.kind==="manager")) return tell("오케스트레이터는 하나만 놓을 수 있습니다.");
+  if (agents.length >= 24) return alert("카드는 24개까지 놓을 수 있습니다.");
+  if (!point) {
+    let i = 0;
+    do { point = slot(i++); }
+    while (point.y < 3900 && agents.some(a => Math.abs(a.x - point.x) < 232 && Math.abs(a.y - point.y) < 108));
+  }
+  remember();
+  const agent = makeAgent(kind, point.x, point.y);
+  agents.push(agent);
+  render();
+  board.lastChild.scrollIntoView({block:"nearest", inline:"nearest"});
+  if (kind === "custom") edit(agent);
+}
+
+// 4. 마우스와 터치 모두 같은 방식으로 움직인다. 놓기 전에는 미리 보기만 옮긴다.
+function startDrag(event, agent) {
+  if (event.button !== 0 || !event.isPrimary || source) return;
+  const button = event.currentTarget;
+  button.moved = false;
+  button.setPointerCapture(event.pointerId);
+  const box = button.getBoundingClientRect();
+  const dx = agent.id ? event.clientX - box.left : 116;
+  const dy = agent.id ? event.clientY - box.top : 54;
+  let ghost;
+
+  button.onpointermove = move => {
+    if (!ghost) {
+      if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) < 5) return;
+      button.moved = true;
+      ghost = button.cloneNode(true);
+      ghost.classList.add("ghost");
+      document.body.append(ghost);
+      button.classList.add("moving");
+      frame.classList.add("target");
+    }
+    ghost.style.left = move.clientX - dx + "px";
+    ghost.style.top = move.clientY - dy + "px";
+  };
+
+  button.onpointerup = button.onpointercancel = end => {
+    button.onpointermove = button.onpointerup = button.onpointercancel = null;
+    if (!ghost) return;
+    ghost.remove();
+    button.classList.remove("moving");
+    frame.classList.remove("target");
+    const view = frame.getBoundingClientRect();
+    if (end.type === "pointercancel" || end.clientX < view.left || end.clientX >= view.right ||
+        end.clientY < view.top || end.clientY >= view.bottom) return;
+
+    // 편집판 왼쪽 위의 좌표를 뺀다. 스크롤해도 같은 칸에 떨어진다.
+    const rect = board.getBoundingClientRect();
+    const right = Math.min(1600, frame.scrollLeft + frame.clientWidth - 258);
+    const bottom = Math.min(4000, frame.scrollTop + frame.clientHeight - 108);
+    const x = Math.max(24, Math.min(right, Math.round(end.clientX - rect.left - dx)));
+    const y = Math.max(0, Math.min(bottom, Math.round(end.clientY - rect.top - dy)));
+    if (!agent.id) return add(agent.kind, {x, y});
+
+    remember();
+    agent.x = x;
+    agent.y = y;
+    render();
+  };
+}
+
+// 5. 클릭한 카드의 값만 설정 창에 채운다. 키 원문은 서버에서 받지 않는다.
+function edit(agent) {
+  selected = agent;
+  const hasKey = registered.includes(agent.id);
+  el("badge").className = "icon " + agent.kind;
+  el("badge").querySelector("use").setAttribute("href", "#" + agent.kind);
+  el("title").textContent = agent.name + " 설정";
+  el("name").value = agent.name;
+  el("role").value = agent.role;
+  el("materialRow").hidden = agent.kind === "manager";
+  el("material").value = agent.material || "자동";
+  el("model").value = agent.model;
+  el("prompt").value = agent.prompt;
+  el("prompt").oninput();
+  el("key").value = "";
+  el("key").disabled = false;
+  el("key").placeholder = hasKey ? "바꿀 때만 새 키를 입력하세요" : "이 카드에 쓸 키를 입력하세요";
+  el("keyState").textContent = hasKey ? "개별 키 등록됨" : common ? "공통 키 사용" : "미등록";
+  el("forgetRow").hidden = !hasKey;
+  el("forget").checked = false;
+  el("error").hidden = true;
+  editor.showModal();
+  el("model").focus();
+  el("form").querySelector(".inputs").scrollTop = 0;
+}
+
+el("prompt").oninput = () => {
+  el("length").textContent = el("prompt").value.length + " / 2000";
+};
+el("sample").onclick = () => {
+  if (el("prompt").value.trim() && !confirm("작성한 프롬프트를 예시로 바꿀까요?")) return;
+  el("prompt").value = el("role").value.trim() + (el("materialRow").hidden
+    ? "\n처음 받은 글에서 질문에 필요한 정보를 찾고, 연결된 카드 중 누구에게 맡길지 정하세요."
+    : "\n오케스트레이터가 보낸 내용에서 질문에 맞는 줄만 골라 주세요.");
+  el("prompt").oninput();
+  el("prompt").focus();
+};
+el("forget").onchange = () => {
+  el("key").value = "";
+  el("key").disabled = el("forget").checked;
+};
+el("cancel").onclick = el("discard").onclick = () => editor.close();
+editor.onclose = () => { el("key").value = ""; };
+el("remove").onclick = () => {
+  remember();
+  agents = agents.filter(a => a.id !== selected.id);
+  for (const a of agents) if (a.manager_id === selected.id) a.manager_id = null;
+  editor.close();
+  render();
+};
+el("undo").onclick = () => {
+  agents = JSON.parse(past.pop());
+  render();
+};
+el("arrange").onclick = () => {
+  remember();
+  arrange();
+  frame.scrollTo(0, 0);
+  render();
+};
+// 처음에는 세 역할을 연결해 둔다. 빈 편집판을 고르면 직접 배치할 수 있다.
+function arrange() {
+  const manager = agents.find(a=>a.kind==="manager");
+  const others = agents.filter(a=>a!==manager);
+  const narrow = frame.clientWidth < 652;
+  const gap = narrow ? 142 : Math.max(124,Math.min(150,Math.floor((frame.clientHeight-132)/2)));
+  if (manager) {
+    manager.x = 38;
+    manager.y = narrow ? 24 : 12 + Math.floor(Math.min(2,Math.max(0,others.length-1))*gap/2);
+  }
+  others.forEach((a,i)=>{
+    a.x = narrow || !manager ? 38 : 378;
+    a.y = 12+(i+(narrow && manager ? 1 : 0))*gap;
+  });
+}
+function sampleTemplate(key) {
+  if (key==="blank") return {name:"",agents:[],text:""};
+  const manager = makeAgent("manager",38,166);
+  const cards = ["lookup","writer","venue"].map((kind,i)=>{
+    const a = makeAgent(kind,378,24+142*i);
+    a.manager_id = manager.id;
+    return a;
+  });
+  const parking = key==="parking";
+  return {example:true,name:parking?"주차 문의":"예매 상담",agents:[manager,...cards],
+          text:parking?"공연 표를 84,000원에 결제했어. 주차는 2시간에 2,000원이야.\n결제 금액과 주차 요금을 알려줘.":
+          "5월 2일에 ‘여름밤’ 공연 2장을 84,000원에 예매했어. 공연은 6월 15일 오후 7시 달빛홀에서 열려.\n예매 내역과 결제 금액, 공연 날짜와 시간, 장소를 알려줘."};
+}
+el("example").onclick = () => openBoard(sampleTemplate("ticket"));
+
+// 6. 두 저장 버튼 모두 카드 목록을 저장한다. 설정 창에서만 키를 따로 보낸다.
+async function save(items, keyChange = {}) {
+  const response = await fetch("/api/agents", {
+    method:"PUT", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({...draft(items), ...keyChange})
+  });
+  if (!response.ok) throw Error("저장하지 못했습니다. 입력한 값과 서버 연결을 확인하세요.");
+  const data = await response.json();
+  registered = data.registered;
+  saved = JSON.stringify(draft(items));
+}
+
+el("form").onsubmit = async event => {
+  event.preventDefault();
+  const name = el("name").value.trim(), role = el("role").value.trim();
+  const model = el("model").value, prompt = el("prompt").value.trim();
+  const key = el("key").value.trim();
+  if (!name || !role) return alert("이름과 맡은 일을 모두 적어 주세요.");
+  if (key && [name, role, prompt, el("question").value].some(text => text.includes(key))) {
+    return alert("API 키는 키 입력칸에만 넣으세요.");
+  }
+  const material = el("material").value;
+  const items = agents.map(a => a.id === selected.id ? {...a, name, role, model, prompt, material} : a);
+  const change = {};
+  if (key || el("forget").checked) {
+    change.key_for = selected.id;
+    change.api_key = key;
+  }
+  el("apply").disabled = true;
+  try {
+    await save(items, change);
+    remember();
+    agents = items;
+    editor.close();
+    render();
+  } catch {
+    el("error").textContent = "저장하지 못했습니다. 키에 공백이 있는지, 서버가 켜져 있는지 확인하세요.";
+    el("error").hidden = false;
+  } finally {
+    el("apply").disabled = false;
+  }
+};
+
+el("save").onclick = async () => {
+  el("save").disabled = true;
+  el("state").textContent = "저장 중";
+  try {
+    await save(agents);
+    render();
+  } catch {
+    el("state").textContent = "저장 실패";
+    alert("서버를 확인한 뒤 다시 저장하세요.");
+  } finally {
+    el("save").disabled = false;
+  }
+};
+
+async function load() {
+  try {
+    const response = await fetch("/api/agents", {cache:"no-store"});
+    if (!response.ok) throw Error();
+    const stored = await response.json();
+    const item = stored ?? sampleTemplate("ticket");
+    agents = item.agents;
+    activeName = item.name;
+    if (!stored) arrange();
+    el("question").value = item.text;
+    await listTemplates();
+    const status = await fetch("/api/keys", {cache:"no-store"});
+    if (!status.ok) throw Error();
+    const info = await status.json();
+    registered = info.registered;
+    common = info.common;
+    el("run").disabled = false;
+    el("saveTemplate").disabled = el("openTemplate").disabled = false;
+    if (stored && !stored.agents.length) el("pick").value = "blank";
+    saved = JSON.stringify(draft());
+    for (const [kind, [name, role]] of Object.entries(types)) {
+      el("palette").append(card({kind, name, role}));
+    }
+    el("save").disabled = false;
+    render();
+    if (!stored) el("state").textContent = "예시";
+  } catch {
+    el("state").textContent = "불러오기 실패";
+    el("hint").textContent = "서버를 확인한 뒤 화면을 새로 고쳐 주세요.";
+    el("hint").hidden = false;
+  }
+}
+// 7. 서브에이전트마다 담당 오케스트레이터를 기억한다.
+function tell(message) { guide.textContent = message; }
+
+function drawLine(a, b) {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const x = a.x + 232, y = a.y + 54, end = b.x, bottom = b.y + 54;
+  const middle = b.y > a.y+115 ? y+65 : Math.max(y,bottom)+68;
+  // 옆으로 연결할 때는 곡선으로, 아래나 뒤로 연결할 때는 카드 바깥으로 돌아간다.
+  const route = end - x >= 22
+    ? "M" + x + " " + y + " C" + (x+38) + " " + y + " " + (end-38) + " " + bottom + " " + end + " " + bottom
+    : "M" + x + " " + y + " H" + (x+22) + " V" + middle + " H" + (end-20) + " V" + bottom + " H" + end;
+  path.dataset.id = b.id;
+  path.setAttribute("d", route);
+  el("wires").append(path);
+}
+
+function selectSource(agent) {
+  source = source === agent ? null : agent;
+  for (const node of board.querySelectorAll(".node")) node.classList.toggle("chosen",node.dataset.id===source?.id);
+  tell(source ? "연결할 카드를 누르세요. Esc로 취소합니다." : "연결을 취소했습니다.");
+}
+function connect(target) {
+  if (!target || target.kind==="manager") return tell("서브에이전트를 선택하세요.");
+  if (target.manager_id) return tell("이미 연결된 카드입니다. Esc로 취소할 수 있습니다.");
+  remember();
+  target.manager_id = source.id;
+  render();
+}
+function startWire(event, agent) {
+  if (event.button !== 0 || !event.isPrimary) return;
+  const port = event.currentTarget;
+  port.setPointerCapture(event.pointerId);
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", agent.x + 232);
+  line.setAttribute("y1", agent.y + 54);
+  port.onpointermove = move => {
+    const rect = board.getBoundingClientRect();
+    line.setAttribute("x2", move.clientX - rect.left);
+    line.setAttribute("y2", move.clientY - rect.top);
+    el("wires").append(line);
+  };
+  port.onpointerup = port.onpointercancel = end => {
+    port.onpointermove = port.onpointerup = port.onpointercancel = null;
+    line.remove();
+    if (end.type === "pointercancel") return;
+    const node = document.elementFromPoint(end.clientX, end.clientY)?.closest(".node");
+    if (node && node.dataset.id !== agent.id) {
+      source = agent;
+      connect(agents.find(a => a.id === node.dataset.id));
+    } else selectSource(agent);
+  };
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && source && !running) render();
+});
+
+// 8. 먼저 계획을 받는다. 역할이 부족하면 버튼을 누를 때까지 요청을 보내지 않는다.
+const choice = el("choice");
+let waiting = null;
+function lock(value) {
+  running = value;
+  for (const id of ["palette","frame","undo","arrange","save","openTemplate","saveTemplate","run","mode","question","history","resultsBtn"])
+    el(id).inert = value;
+  el("run").textContent = value ? "실행 중" : "▶ 실행";
+}
+
+function mark(id, status) {
+  for (const node of board.querySelectorAll(".node")) {
+    if (node.dataset.id !== id) continue;
+    node.dataset.state = status;
+    node.querySelector(".info").textContent = status;
+  }
+  for (const wire of el("wires").querySelectorAll("path")) {
+    if (wire.dataset.id === id) wire.dataset.state = status;
+  }
+}
+function showStep(item) {
+  mark(item.id,item.status);
+  if (item.material && !item.input && item.status==="완료") mark(item.id,"자료 없음");
+  if (item.status === "진행 중") {
+    tell(item.name + " · " + item.task);
+    return;
+  }
+  const article = document.createElement("article");
+  article.dataset.state = item.status;
+  article.innerHTML = "<h3></h3><small></small><pre></pre>";
+  article.children[0].textContent = item.step + ". " + item.name;
+  article.children[1].textContent = item.task || "선택 이유와 작업 지시";
+  article.children[2].textContent = item.output || item.error;
+  if (item.material) {
+    const label = document.createElement("p");
+    label.textContent = "받은 자료 · " + item.material + " — " + (item.input || "입력한 자료 없음");
+    article.insertBefore(label,article.lastElementChild);
+  }
+  if (item.original) showPlan(article, item.original);
+  el("steps").append(article);
+}
+// 모델이 처음 돌려준 JSON과 각 카드가 받은 자료를 대조한다.
+function showPlan(article, original) {
+  const details = document.createElement("details");
+  details.innerHTML = "<summary>오케스트레이터의 원래 응답 보기</summary><pre></pre>";
+  details.querySelector("pre").textContent = JSON.stringify(JSON.parse(original), null, 2);
+  article.append(details);
+}
+async function post(url, body) {
+  const reply = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if (!reply.ok) throw Error((await reply.json()).detail || "서버를 확인하세요.");
+  return reply;
+}
+el("run").onclick = async () => {
+  if (running) return;
+  const manager = agents.find(a => a.kind === "manager");
+  if (!manager) return tell("왼쪽에서 오케스트레이터를 끌어다 놓으세요.");
+  if (!el("question").value.trim()) return el("question").focus();
+  if (el("mode").value === "openai" && !confirm("질문 분석과 자료가 있는 카드의 답변에 OpenAI 사용료가 듭니다. 진행할까요?")) return;
+  render();
+  lock(true);
+  el("steps").replaceChildren();
+  el("resultsBtn").hidden = true;
+  mark(manager.id,"분석 중");
+  tell("연결된 카드의 역할과 질문을 비교하고 있습니다.");
+  try {
+    const response = await post("/api/plan",{...draft(), mode:el("mode").value});
+    waiting = await response.json();
+    showStep(waiting.first);
+    for (const job of waiting.jobs) mark(job.id,"선택됨");
+    if (!waiting.missing.length) return execute("run");
+    mark(manager.id,"선택 대기");
+    tell("아직 맡길 곳이 없는 일이 있습니다.");
+    el("picked").textContent = "선택한 카드 · " + (waiting.jobs.map(j=>j.name).join(", ") || "없음");
+    el("proposals").replaceChildren();
+    for (const m of waiting.missing) {
+      const article = document.createElement("article");
+      article.innerHTML = "<h3></h3><p></p><pre></pre>";
+      article.children[0].textContent = m.name;
+      article.children[1].textContent = m.role;
+      article.children[2].textContent = m.prompt;
+      el("proposals").append(article);
+    }
+    const full = agents.length+waiting.missing.length > 24;
+    el("capacity").textContent = full ? "카드가 24개를 넘습니다. 취소하고 빈자리를 만들어 주세요." :
+      "새 카드도 처음 보낸 글에서 담당하는 내용만 받습니다. 외부 검색은 하지 않습니다." +
+      (el("mode").value==="openai" ? " 공통 키가 없으면 이번 실행에 한해 새 카드도 오케스트레이터의 키를 씁니다." : "");
+    el("create").disabled = full;
+    choice.showModal();
+  } catch(error) {
+    mark(manager.id,"실패");
+    tell(error.message);
+    lock(false);
+  }
+};
+el("create").onclick = () => execute("create");
+el("keep").onclick = () => execute("keep");
+el("stop").onclick = () => execute("cancel");
+choice.oncancel = e => { e.preventDefault(); execute("cancel"); };
+
+async function execute(action) {
+  if (!waiting) return;
+  const current = waiting;
+  waiting = null;
+  choice.close();
+  const manager = agents.find(a=>a.kind==="manager");
+  let last;
+  try {
+    const response = await post("/api/run/"+current.id+"?action="+action,{});
+    if (action === "cancel") {
+      render();
+      tell("취소했습니다. 서브에이전트는 실행하지 않았습니다.");
+      return;
+    }
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    while (true) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      const lines = (buffer+value).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const item = JSON.parse(line);
+        if (item.created) {
+          remember();
+          agents.push(...item.created);
+          render();
+          for (const a of item.created) mark(a.id,"새로 생성");
+          board.querySelectorAll(".node")[agents.length-1].scrollIntoView({block:"nearest",inline:"nearest"});
+          continue;
+        }
+        last = item;
+        showStep(item);
+      }
+    }
+    if (!last || last.status==="진행 중" || buffer) throw Error("연결이 끊겼습니다. 실행 이력을 확인하세요.");
+    const ok = last.status === "완료";
+    if (!ok) mark(manager.id,"실패");
+    el("runTitle").textContent = "#" + current.id + (ok ? " 실행 완료" : " 실행 실패");
+    el("resultsBtn").hidden = false;
+    tell(ok ? "답변을 모았습니다. 실행 이력에서 카드별 지시와 답변을 확인하세요." : last.error);
+    if (action === "create") tell(guide.textContent + " 새 카드를 남기려면 템플릿을 저장하세요.");
+    results.showModal();
+    el("steps").scrollTop = el("steps").scrollHeight;
+  } catch(error) {
+    mark(manager.id,"실패");
+    tell(error.message);
+  } finally {lock(false);}
+}
+el("closeRun").onclick = () => results.close();
+el("resultsBtn").onclick = () => results.showModal();
+
+el("mode").onchange = render;
+window.onbeforeunload = event => {
+  if (running || (saved && changed())) event.preventDefault();
+};
+// 9. 편집판의 현재 내용과 이름을 붙여 둔 템플릿을 구분한다.
+function draft(items = agents) {
+  return {name:activeName, agents:items, text:el("question").value};
+}
+function changed() {
+  return JSON.stringify(draft()) !== saved;
+}
+function updateName() {
+  el("current").textContent = activeName || "새 작업";
+  el("current").title = el("current").textContent;
+  el("state").textContent = changed() ? "편집 중" : "임시 저장됨";
+}
+// 입력한 글이 달라지면 이전 실행 결과를 지금 답변처럼 표시하지 않는다.
+function clearResults() {
+  if (el("resultsBtn").hidden && !board.querySelector("[data-state]")) return;
+  el("resultsBtn").hidden = true;
+  for (const node of board.querySelectorAll(".node[data-state]")) {
+    node.removeAttribute("data-state");
+    const a = agents.find(a=>a.id===node.dataset.id);
+    node.querySelector(".info").textContent = a.kind==="manager" || a.manager_id ? "대기" : "연결 안 됨";
+  }
+  for (const line of board.querySelectorAll("path")) line.removeAttribute("data-state");
+  tell("입력한 자료와 질문을 확인하고 실행하세요.");
+}
+el("question").oninput = () => {clearResults(); updateName();};
+
+async function read(url) {
+  const reply = await fetch(url, {cache:"no-store"});
+  if (!reply.ok) throw Error("저장한 내용을 읽지 못했습니다.");
+  return reply.json();
+}
+
+async function listTemplates() {
+  const names = await read("/api/templates");
+  const group = el("mine");
+  group.replaceChildren();
+  for (const name of names) group.append(new Option(name, "saved:" + name));
+  group.hidden = !names.length;
+  el("pick").value = names.includes(activeName) ? "saved:" + activeName : "ticket";
+}
+
+// 불러온 원본은 그대로 둔다. 편집판에서 바꾼 뒤 템플릿 저장을 눌러야 원본이 바뀐다.
+function openBoard(item) {
+  if (running) return false;
+  if (changed() && !confirm("편집 중인 내용을 닫고 불러올까요? 저장하지 않은 변경 내용은 사라집니다.")) return false;
+  activeName = item.name;
+  agents = item.agents;
+  if (item.example) arrange();
+  el("resultsBtn").hidden = true;
+  el("question").value = item.text;
+  past.length = 0;
+  frame.scrollTo(0,0);
+  render();
+  if (agents.length) tell("불러왔습니다. 아래 예매 내역과 질문을 확인한 뒤 실행하세요.");
+  return true;
+}
+
+el("openTemplate").onclick = async () => {
+  try {
+    const key = el("pick").value;
+    if (key.startsWith("saved:")) {
+      openBoard(await read("/api/template?name=" + encodeURIComponent(key.slice(6))));
+    } else if (key === "last") {
+      const item = await read("/api/lesson8");
+      if (!item) return tell("8교시 편집기에서 임시 저장을 먼저 누르세요.");
+      if (item.agents.filter(a=>a.kind==="manager").length>1) return tell("8교시에서 오케스트레이터를 한 장만 남겨 주세요.");
+      if (openBoard(item)) tell("8교시 카드를 가져왔습니다. 오케스트레이터와 다시 연결하세요.");
+    } else {
+      openBoard(sampleTemplate(key));
+    }
+  } catch { tell("템플릿을 불러오지 못했습니다. 서버를 확인하세요."); }
+};
+
+el("saveTemplate").onclick = () => {
+  if (!agents.length) return tell("먼저 카드를 한 장 이상 놓으세요.");
+  el("templateName").value = activeName;
+  el("saveError").textContent = "";
+  el("naming").showModal();
+  el("templateName").select();
+};
+el("cancelName").onclick = () => el("naming").close();
+el("nameForm").onsubmit = async event => {
+  event.preventDefault();
+  const name = el("templateName").value.trim();
+  if (!name) return el("saveError").textContent = "이름을 적으세요.";
+  el("saveName").disabled = true;
+  const options = {method:"POST", headers:{"Content-Type":"application/json"},
+                   body:JSON.stringify({...draft(), name})};
+  try {
+    let reply = await fetch("/api/templates", options);
+    if (reply.status === 409) {
+      if (!confirm("‘" + name + "’을 덮어쓸까요? 원본을 남기려면 취소하고 새 이름을 적으세요.")) return;
+      reply = await fetch("/api/templates?overwrite=true", options);
+    }
+    if (!reply.ok) throw Error();
+    activeName = name;
+    saved = JSON.stringify(draft());
+    el("naming").close();
+    updateName();
+    await listTemplates();
+    tell("‘" + name + "’ 템플릿을 저장했습니다.");
+  } catch {
+    el("saveError").textContent = "템플릿 이름과 서버 연결을 확인하세요.";
+    if (!el("naming").open) tell("저장했습니다. 목록은 새로 고쳐서 확인하세요.");
+  } finally { el("saveName").disabled = false; }
+};
+
+// 10. 질문이나 이름을 검색한다. 글은 textContent로 넣어 입력한 그대로 보여 준다.
+let page = 1, query = "", lastSearch = 0;
+const logDialog = el("log");
+async function listRuns(number) {
+  const search = ++lastSearch;
+  el("listing").hidden = false;
+  el("detail").hidden = true;
+  el("rows").textContent = "기록을 읽는 중입니다.";
+  el("pages").hidden = true;
+  try {
+    const data = await read("/api/runs?page=" + number + "&q=" + encodeURIComponent(query));
+    if (search !== lastSearch) return;
+    page = number;
+    el("rows").replaceChildren();
+    if (!data.items.length) {
+      el("rows").textContent = query ? "일치하는 기록이 없습니다." : "아직 실행한 기록이 없습니다. 두 카드를 연결하고 실행해 보세요.";
+      return;
+    }
+    for (const run of data.items) {
+      const row = document.createElement("button");
+      row.className = "entry";
+      row.innerHTML = "<b></b><strong></strong><time></time><small></small><span></span>";
+      row.dataset.state = run.status;
+      const values = [run.status, (run.mode==="practice"?"연습 · ":"OpenAI · ")+run.name, run.started, run.question, "#" + run.id + " ›"];
+      values.forEach((text,i) => row.children[i].textContent = text);
+      row.onclick = () => openRun(run.id);
+      el("rows").append(row);
+    }
+    el("pages").hidden = !data.more && page === 1;
+    el("page").textContent = page + "쪽";
+    el("prev").disabled = page === 1;
+    el("next").disabled = !data.more;
+  } catch { el("rows").textContent = "기록을 읽지 못했습니다. 서버를 확인하고 검색을 누르세요."; }
+}
+async function openRun(id) {
+  el("listing").hidden = true;
+  el("detail").hidden = false;
+  const box = el("record");
+  box.textContent = "기록을 읽는 중입니다.";
+  el("restore").disabled = true;
+  try {
+    const run = await read("/api/runs/" + id);
+    box.innerHTML = "<h2></h2><p></p>";
+    box.children[0].textContent = "#" + id + "　" + run.name + " · " + run.status;
+    box.children[1].textContent = (run.mode==="practice"?"연습":"OpenAI")+" · "+run.decision+" · "+run.started + (run.ended ? " ~ " + run.ended : "");
+    for (const step of run.steps) {
+      const card = run.agents.find(a => a.id === step.id);
+      const article = document.createElement("article");
+      article.dataset.state = step.status === "진행 중" && run.status === "중단" ? "중단" : step.status;
+      article.innerHTML = "<h3></h3><small></small><details><summary>프롬프트 보기</summary><pre></pre></details>" +
+                          "<h4>받은 글</h4><pre></pre><h4></h4><pre></pre>";
+      article.querySelector("h3").textContent = step.step + ". " + step.name;
+      if (step.material) article.querySelector("h4").textContent = "받은 자료 · " + step.material;
+      article.querySelector("small").textContent = step.model + " · " + article.dataset.state + (step.task ? " · "+step.task+" · "+step.reason : "");
+      article.querySelector("h4:last-of-type").textContent = step.error ? "실패 이유" :
+        (step.step === run.steps.length && run.status === "완료" ? "최종 답변" : "답변");
+      const fields = article.querySelectorAll("pre");
+      fields[0].textContent = (run.mode==="practice"?"연습에서는 프롬프트를 모델로 보내지 않습니다.\n":"") + card.prompt;
+      fields[1].textContent = step.input || "입력한 자료 없음";
+      fields[2].textContent = step.output || step.error || (run.status === "중단" ? "실행이 중단됐습니다." : "답을 기다리고 있습니다.");
+      if (step.original) showPlan(article, step.original);
+      box.append(article);
+    }
+    el("restore").disabled = running;
+    el("restore").onclick = () => {
+      if (openBoard({name:run.name, agents:run.agents, text:run.question})) logDialog.close();
+    };
+    logDialog.scrollTop = 0;
+  } catch { box.textContent = "기록을 읽지 못했습니다. 목록에서 다시 선택하세요."; }
+}
+el("history").onclick = () => {
+  logDialog.showModal();
+  el("query").value = query = "";
+  listRuns(1);
+};
+el("closeLog").onclick = () => logDialog.close();
+el("searchForm").onsubmit = e => {
+  e.preventDefault();
+  query = el("query").value.trim();
+  listRuns(1);
+};
+el("prev").onclick = () => listRuns(page-1);
+el("next").onclick = () => listRuns(page+1);
+el("back").onclick = () => listRuns(page);
+load();
+</script>
+</body>
+</html>

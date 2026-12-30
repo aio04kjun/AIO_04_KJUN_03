@@ -1,0 +1,48 @@
+/* 6교시. 5교시 편집판은 그대로 두고 카드 아래에 모델과 설정 상태를 덧붙인다. */
+.links {display:grid; justify-items:start; gap:14px; margin-top:18px}
+.links a {margin:0}
+#import5 {color:var(--blue); font-size:13px; padding:7px 10px}
+#board .card, .ghost {grid-template-rows:34px 19px 17px; gap:5px 10px; padding:12px}
+#board .card small, .ghost small {display:block; white-space:nowrap; text-overflow:ellipsis}
+.info {grid-column:1/-1; font-size:12px; font-weight:500; color:var(--sub); white-space:nowrap}
+.info.ready, #keyState {color:#08735b}
+
+/* 좁은 화면에서는 입력칸만 스크롤한다. 저장과 취소는 아래쪽에 남겨 둔다. */
+#editor {padding:0; width:min(540px,95vw); max-height:94dvh}
+#form {display:grid; grid-template-rows:auto minmax(0,1fr) auto; max-height:93dvh}
+.top, .row {display:flex; align-items:center; gap:10px}
+.top, .actions {padding:14px 21px}
+.top {border-bottom:1px solid var(--line)}
+#title {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#badge {flex-shrink:0}
+#cancel {margin-left:auto; font-size:23px; padding:0 6px; border:none; color:var(--sub)}
+.inputs {padding:18px 22px; overflow:auto}
+.pair {display:grid; grid-template-columns:1fr 1fr; gap:14px}
+#editor label {margin:0; gap:6px; font-size:13px}
+#editor input, #editor select, #editor textarea {font:normal 14px/1.5 "Malgun Gothic",sans-serif;
+  border:1px solid #cbd4e3; border-radius:7px; padding:9px 10px; width:100%; min-width:0; background:white; color:var(--ink)}
+#editor select {height:41px; cursor:pointer}
+#editor input:disabled {background:#f0f2f7}
+#editor .inputs > label, .row {margin-top:14px}
+.row {margin-bottom:6px; flex-wrap:wrap}
+#keyState {font-size:12px; color:var(--sub)}
+#editor #forgetRow {margin-left:auto; display:flex; align-items:center; font-size:12px; color:#ac3033; cursor:pointer}
+#editor #forget {width:15px; height:15px; margin:0; accent-color:#ac3033}
+#keyNote, .note {font-size:12px; color:var(--sub); margin:5px 0 0}
+#sample {margin-left:auto; font-size:12px; padding:5px 8px; color:var(--blue); border-color:#dad7fa}
+#prompt {display:block; min-height:100px}
+#length {margin-left:auto; white-space:nowrap}
+#error {margin-top:6px; color:#ad2d35}
+.actions {border-top:1px solid var(--line); gap:8px}
+@media (max-width:740px) {
+  .links {margin-top:0}
+  #import5 {position:absolute; top:9px; right:132px; padding:3px 6px; font-size:12px}
+  .links a {top:13px; font-size:12px}
+  #empty h2 {font-size:17px}
+  .top, .actions {padding:10px 15px}
+  .inputs {padding:12px 16px}
+}
+@media (max-width:370px) {
+  #import5 {position:static; margin-top:6px}
+  .pair {grid-template-columns:1fr}
+}

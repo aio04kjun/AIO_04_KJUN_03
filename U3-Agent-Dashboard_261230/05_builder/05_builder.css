@@ -1,0 +1,112 @@
+/* 5교시. 티켓데스크의 색을 이어 쓰고 역할마다 아이콘을 다르게 표시한다. */
+:root {
+  --ink:#19253b; --sub:#5d6b81; --line:#dce3ef; --blue:#564bde; --paper:#f7f9fd;
+  font:15px "Pretendard","Malgun Gothic",sans-serif;
+  color:var(--ink); background:white; letter-spacing:-.03em;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0; height:100dvh; display:grid; grid-template-rows:66px minmax(0,1fr)}
+h1,h2,p {margin:0}
+h1,h2 {font-size:17px; letter-spacing:-.05em}
+p {font-size:13px; line-height:1.65; color:var(--sub)}
+svg {fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+button, input, textarea {font:inherit; letter-spacing:inherit; color:inherit}
+button {cursor:pointer; border:1px solid var(--line); border-radius:8px; background:white; padding:9px 14px; font-size:14px; font-weight:600}
+button:disabled {opacity:.45; cursor:default}
+button:hover:enabled {background:#f0f2fb}
+button.primary {background:var(--blue); color:white; border-color:var(--blue)}
+button.primary:hover:enabled {background:#4539c4}
+:focus-visible {outline:3px solid #998eff; outline-offset:2px}
+header, .brand, .actions, .tools {display:flex; align-items:center; gap:12px}
+header {padding:0 24px; border-bottom:1px solid var(--line)}
+.brand {font-size:19px; gap:9px; letter-spacing:-.06em}
+h1 {border-left:1px solid var(--line); padding-left:16px; margin-left:4px}
+.icon {width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--tint,var(--blue)); color:var(--tone,white)}
+.icon svg {width:21px; height:21px}
+#state {margin-left:auto; color:var(--sub); font-size:13px}
+
+/* 왼쪽 목록에서 가져온 카드는 편집판 위에서 자유롭게 움직인다. */
+main {display:grid; grid-template-columns:268px minmax(0,1fr); min-height:0}
+aside {padding:24px 18px 16px; border-right:1px solid var(--line); overflow:auto}
+aside p {margin-top:5px}
+aside a {display:inline-block; color:var(--blue); font-size:13px; text-decoration:none; margin-top:22px}
+aside a:hover {text-decoration:underline}
+#palette {display:grid; gap:10px; margin-top:20px}
+.manager {--tone:#5743da; --tint:#ece9ff}
+.lookup {--tone:#206cd4; --tint:#e3efff}
+.policy {--tone:#a5570b; --tint:#fff0d9}
+.writer {--tone:#00765e; --tint:#dbf6ec}
+.custom {--tone:#8650be; --tint:#f1e8ff}
+.card {
+  text-align:left; display:grid; grid-template-columns:34px minmax(0,1fr) 12px;
+  align-items:center; gap:7px 10px; padding:13px 15px; border-radius:12px;
+  cursor:grab; touch-action:none; user-select:none; background:white;
+}
+.card:hover:enabled {border-color:var(--tone); background:white}
+.card strong {font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.card small {grid-column:1/-1; color:var(--sub); font-size:13px; font-weight:400; line-height:1.5; overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
+.grip {width:12px; height:18px; background:radial-gradient(#a2acc0 1.3px,transparent 1.5px) 0 0 / 6px 6px}
+#palette .custom {border-style:dashed}
+#palette .custom small {display:none}
+section {min-width:0; min-height:0; position:relative; display:grid; grid-template-rows:55px minmax(0,1fr)}
+.tools {padding:0 20px; gap:8px; border-bottom:1px solid var(--line)}
+.tools span {color:var(--blue); font-size:13px; font-weight:bold}
+.tools button {font-size:13px; padding:6px 10px}
+#undo {margin-left:auto}
+#frame {
+  overflow:auto; background:radial-gradient(#d0d8e8 1px, transparent 1.3px) 0 0 / 20px 20px var(--paper);
+  background-attachment:local; overscroll-behavior:contain;
+}
+#board {position:relative; min-height:100%; min-width:100%}
+#board .card, .ghost {width:232px; height:108px; position:absolute; grid-template-rows:34px 39px;
+  box-shadow:0 3px 9px #2230540e,0 1px 2px #22305409; scroll-margin:15px}
+#board .card small, .ghost small {align-self:start}
+#frame.target {box-shadow:inset 0 0 0 2px #9a90ff}
+.moving {opacity:.35}
+.ghost {position:fixed; z-index:10; pointer-events:none; border-color:var(--tone); box-shadow:0 12px 20px #29365c24}
+#empty, #hint {position:absolute; top:50%; left:50%; transform:translate(-50%,-45%); text-align:center; width:min(340px,96%)}
+#empty {pointer-events:none}
+#empty h2 {font-size:21px; margin:12px 0 8px}
+#empty p {font-size:14px}
+#example {margin-top:19px; color:var(--blue); pointer-events:auto; border-color:#c6c1fa}
+.target ~ #empty {opacity:.25}
+#hint {color:#b32934}
+
+/* 카드를 눌렀을 때 이름과 맡은 일을 고친다. */
+dialog {border:none; border-radius:16px; padding:24px; color:var(--ink); width:min(430px,94%); box-shadow:0 22px 65px #15213b30}
+dialog::backdrop {background:#14213b50}
+label {display:grid; gap:8px; font-size:14px; font-weight:600; margin:20px 0}
+input, textarea {width:100%; padding:10px 12px; border:1px solid #cbd4e3; border-radius:7px; font-size:15px; font-weight:400; line-height:1.6}
+textarea {resize:vertical}
+#remove {margin-right:auto; border:0; color:#b32934; padding-left:5px}
+
+/* 좁은 창에서는 목록을 편집판 위에 둔다. 카드를 눌러서 추가해도 된다. */
+@media (max-width:740px) {
+  body {grid-template-rows:54px minmax(0,1fr)}
+  header {padding:0 12px; gap:8px}
+  .brand b, aside p, #palette small {display:none}
+  h1 {font-size:16px; padding:0; border:0; margin:0}
+  #state {font-size:12px}
+  #save {font-size:13px; padding:8px 10px}
+  main {grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr)}
+  aside {position:relative; padding:12px; border:0; border-bottom:1px solid var(--line)}
+  aside h2 {font-size:14px}
+  aside a {position:absolute; top:13px; right:12px; margin:0; font-size:12px}
+  #palette {display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  #palette .card {padding:6px 8px; display:flex; gap:6px; border-radius:8px}
+  #palette .icon, header .icon {width:24px; height:24px; border-radius:6px}
+  #palette svg, header svg {width:17px; height:17px}
+  #palette .grip {display:none}
+  #palette strong {font-size:13px}
+  .tools {padding:0 12px}
+  section {grid-template-rows:46px minmax(0,1fr)}
+  #empty h2 {font-size:18px; margin-top:5px}
+  #empty svg {width:140px}
+  #empty p {font-size:13px}
+}
+@media (max-height:560px) {
+  #empty svg, #empty p {display:none}
+  #example {margin-top:6px}
+}
