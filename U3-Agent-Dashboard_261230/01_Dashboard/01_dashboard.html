@@ -1,0 +1,228 @@
+<!doctype html>
+<!-- 1교시 예시와 2교시 실시간 상담이 함께 쓴다. 서버가 보낸 mode로 화면을 고른다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>티켓데스크 · 에이전트 운영 현황</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="10" fill="#6057ed"/>
+        <path d="M8 10h18v4a3 3 0 0 0 0 6v4H8v-4a3 3 0 0 0 0-6z" stroke="white" stroke-width="2"/>
+        <path d="M20 11v12" stroke="white" stroke-dasharray="2 2" stroke-width="2"/>
+      </svg>
+      티켓데스크
+    </div>
+    <div class="connection">
+      <span id="server" role="status">FastAPI 연결 중</span>
+      <span id="checked"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="heading">
+    <h1>에이전트 운영 현황</h1>
+    <a href="/api/dashboard" target="_blank" rel="noopener">JSON 보기 ↗</a>
+  </div>
+  <p id="warning" role="alert" hidden></p>
+
+  <!-- 위쪽은 가장 최근 문의 한 건만 보여 준다. -->
+  <section class="overview" aria-label="최근 문의">
+    <div class="question" id="demo" hidden>
+      <div>
+        <div class="meta"><span>예시 기록</span> <strong id="current"></strong></div>
+        <h2>예매한 티켓을 취소하면 얼마를 돌려받나요?</h2>
+      </div>
+      <button id="next" disabled>다음 기록 추가 <b aria-hidden="true">＋</b></button>
+    </div>
+    <!-- 2교시에는 예시를 넘기는 버튼 대신 직접 문의를 보낸다. -->
+    <form id="ask" hidden>
+      <div class="meta"><span>예매 상담 에이전트</span><strong id="model"></strong></div>
+      <div class="fields">
+        <label>예매 번호<input id="ticket" value="T102" maxlength="12" required></label>
+        <label>질문<input id="question" value="취소하면 얼마를 돌려받나요?" maxlength="300" required></label>
+        <button id="send">문의 보내기</button>
+      </div>
+      <p>실습 번호 T101 · T102 &nbsp;|&nbsp; 질문을 보내면 OpenAI API 사용료가 발생할 수 있습니다. 개인정보는 넣지 마세요.</p>
+      <p id="notice" role="alert" hidden></p>
+    </form>
+    <ol id="flow" aria-label="에이전트별 최근 상태"></ol>
+    <div id="latest" aria-live="polite">기록을 가져오는 중입니다.</div>
+  </section>
+
+  <!-- 아래 표에서는 여러 문의를 모아서 보거나 하나만 고를 수 있다. -->
+  <div class="tools">
+    <h2>운영 이력 <span id="total"></span></h2>
+    <div class="filters">
+      <select id="number" aria-label="문의 번호"><option value="">모든 문의</option></select>
+      <select id="agent" aria-label="에이전트"><option value="">전체 에이전트</option></select>
+      <label><input id="failed" type="checkbox"> 실패만</label>
+    </div>
+  </div>
+  <div class="sheet">
+    <table>
+      <thead><tr><th>기록 시각</th><th>문의</th><th>에이전트</th><th>상태</th><th>내용</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>조건에 맞는 기록이 없습니다.</p>
+  </div>
+  <footer id="foot">3초마다 새 기록을 확인합니다. 서버를 끄면 추가한 기록이 사라집니다.</footer>
+</main>
+
+<script>
+// 1. Python이 보낸 JSON을 담아 두고, 같은 기록으로 위쪽 상태와 아래 표를 그린다.
+const byId = id => document.getElementById(id);
+const number = byId("number"), agent = byId("agent"), failed = byId("failed");
+const next = byId("next");
+let records = [];
+let live = false;
+let sending = false;
+
+// 2. 최신순이므로 같은 문의와 이름으로 처음 찾은 기록이 가장 최근 상태다.
+function showFlow(agents) {
+  const last = records[0];
+  if (live) {
+    // 2교시에는 실제 에이전트 하나만 있다. 시작 전에는 기록이 비어 있다.
+    byId("flow").hidden = true;
+    byId("latest").dataset.state = last?.status || "대기";
+    byId("latest").textContent = last
+      ? "문의 #" + last.number + " · " + last.status + " · " + last.message
+      : "대기 중 · 예매 번호와 질문을 입력해 첫 문의를 보내세요.";
+    return;
+  }
+  byId("current").textContent = "문의 #" + last.number;
+  byId("flow").replaceChildren();
+  for (const name of agents) {
+    const record = records.find(r => r.number === last.number && r.agent === name);
+    const state = record ? record.status : "대기";
+    const step = document.createElement("li");
+    step.dataset.state = state;
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const status = document.createElement("span");
+    status.textContent = state;
+    step.append(title, status);
+    byId("flow").append(step);
+  }
+  byId("latest").textContent = last.agent + " · " + last.message;
+  byId("latest").dataset.state = last.status;
+}
+
+// 3. 조건에 맞는 행만 표에 넣는다. 원래 기록은 그대로 둔다.
+function showHistory() {
+  const rows = byId("rows");
+  rows.replaceChildren();
+  for (const r of records) {
+    if (number.value && number.value !== String(r.number)) continue;
+    if (agent.value && agent.value !== r.agent) continue;
+    if (failed.checked && r.status !== "실패") continue;
+    const row = rows.insertRow();
+    for (const value of [r.time, "#" + r.number, r.agent, r.status, r.message]) {
+      row.insertCell().textContent = value;
+    }
+    row.cells[3].dataset.state = r.status;
+  }
+  byId("total").textContent = rows.rows.length + "건";
+  byId("empty").hidden = rows.rows.length > 0;
+}
+for (const field of [number, agent, failed]) field.onchange = showHistory;
+
+// 4. 요청이 실패하면 이전 기록은 남기고, 지금 연결이 끊겼음을 알린다.
+function warn(message) {
+  byId("warning").hidden = false;
+  byId("warning").textContent = message;
+  byId("server").textContent = "FastAPI 응답 없음";
+  byId("server").className = "offline";
+  next.disabled = true;
+  byId("send").disabled = true;
+}
+
+// 2교시. 질문을 한 번만 보내고 서버가 답하는 동안에도 이력은 계속 갱신한다.
+byId("ask").onsubmit = async event => {
+  event.preventDefault();
+  if (sending) return;
+  sending = true;
+  byId("send").disabled = true;
+  byId("send").textContent = "답변 기다리는 중";
+  number.value = agent.value = "";
+  failed.checked = false;
+  byId("notice").hidden = true;
+  try {
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ticket: byId("ticket").value, question: byId("question").value})
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      byId("notice").textContent = typeof error.detail === "string" ? error.detail : "예매 번호와 질문을 확인하세요.";
+      byId("notice").hidden = false;
+    }
+  } catch {
+    byId("notice").textContent = "답을 받지 못했습니다. 다시 보내기 전에 운영 이력을 확인하세요.";
+    byId("notice").hidden = false;
+  } finally {
+    sending = false;
+    byId("send").textContent = "문의 보내기";
+    await refresh();
+  }
+};
+
+async function refresh() {
+  try {
+    const response = await fetch("/api/dashboard", {cache:"no-store", signal:AbortSignal.timeout(2500)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    live = data.mode === "live";
+    byId("demo").hidden = live;
+    byId("ask").hidden = !live;
+    if (live) {
+      byId("model").textContent = data.configured ? data.model : "서버에 API 키가 없습니다";
+      byId("send").disabled = sending;
+    }
+    records = data.history;
+    // 필터 선택을 유지한다. 새 문의가 생길 때만 번호 목록을 바꾼다.
+    if (agent.length === 1) {
+      for (const name of data.agents) agent.add(new Option(name, name));
+    }
+    const ids = [...new Set(records.map(r => r.number))];
+    if (number.length !== ids.length + 1) {
+      const previous = number.value;
+      number.length = 1;
+      for (const id of ids) number.add(new Option("문의 #" + id, id));
+      number.value = ids.includes(Number(previous)) ? previous : "";
+    }
+    showFlow(data.agents);
+    showHistory();
+    byId("server").textContent = "FastAPI 연결됨";
+    byId("server").className = "online";
+    byId("checked").textContent = new Date().toTimeString().slice(0,8) + " 확인";
+    byId("warning").hidden = true;
+    next.disabled = false;
+  } catch {
+    warn("새 기록을 가져오지 못했습니다. 마지막으로 받은 화면을 표시합니다.");
+  }
+}
+
+// 버튼을 눌렀을 때만 기록을 쓴다. 자동 새로 고침은 읽기만 한다.
+next.onclick = async () => {
+  next.disabled = true;
+  try {
+    const response = await fetch("/api/next", {method:"POST", signal:AbortSignal.timeout(2500)});
+    if (!response.ok) throw Error();
+    await refresh();
+  } catch {
+    warn("기록을 추가했는지 확인할 수 없습니다. 연결이 돌아오면 첫 줄을 확인하세요.");
+  }
+};
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

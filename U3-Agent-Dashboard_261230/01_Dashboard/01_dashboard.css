@@ -1,0 +1,119 @@
+/* 1·2교시 대시보드. 상태마다 글자와 색을 함께 바꾼다. */
+:root {
+  --ink:#19253b; --muted:#58687f; --line:#dce3ef;
+  --blue:#5549dc; --green:#087757; --red:#bc3b35;
+  font-family:"Pretendard","Malgun Gothic",sans-serif;
+  color:var(--ink); background:#f4f6fb; font-size:15px;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body, h1, h2, ol {margin:0}
+body {letter-spacing:-.025em; font-variant-numeric:tabular-nums}
+.wrap {width:min(1100px,92%); margin:auto}
+header {background:white; border-bottom:1px solid var(--line)}
+.bar, .brand, .connection, .heading, .question, .tools, .filters, label {
+  display:flex; align-items:center; gap:12px;
+}
+.bar, .heading, .question, .tools {justify-content:space-between}
+.bar {min-height:68px}
+.brand {font-size:19px; font-weight:800; letter-spacing:-.055em}
+.connection {font-size:13px; color:var(--muted)}
+#server {font-weight:700}
+#server::before {content:""; display:inline-block; width:8px; height:8px; background:currentColor; border-radius:50%; margin-right:7px}
+.online {color:var(--green)}
+.offline, #warning {color:var(--red)}
+.heading {margin:31px 0 18px}
+h1 {font-size:26px; letter-spacing:-.055em}
+h2 {font-size:19px; letter-spacing:-.04em; line-height:1.5}
+a {color:var(--blue); font-size:14px; text-decoration:none}
+a:hover {text-decoration:underline}
+button, select {font:inherit; cursor:pointer}
+button {padding:11px 16px; background:var(--blue); color:white; font-weight:700; font-size:14px; border:0; border-radius:8px; white-space:nowrap}
+button b {margin-left:6px}
+button:hover {background:#4336be}
+button:disabled {opacity:.55; cursor:wait}
+:focus-visible {outline:3px solid #827aff; outline-offset:3px}
+
+/* 위쪽은 최근 문의 한 건과 에이전트 네 개의 상태다. */
+.overview, .sheet {background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden}
+.overview {box-shadow:0 4px 12px #24355306}
+.question {padding:23px 28px 0}
+.meta {display:flex; gap:10px; align-items:center; font-size:13px; margin-bottom:8px; color:var(--muted)}
+.meta span {color:#5046b8; background:#eeedff; padding:4px 8px; font-weight:700; border-radius:5px}
+[data-state] {--tone:#65748b; --light:#edf1f6; color:var(--tone)}
+[data-state="진행 중"] {--tone:var(--blue); --light:#eeeefe}
+[data-state="완료"] {--tone:var(--green); --light:#e1f6ee}
+[data-state="실패"] {--tone:var(--red); --light:#fff0ec}
+#flow {list-style:none; display:grid; grid-template-columns:repeat(4,1fr); padding:26px 16px}
+#flow li {position:relative; text-align:center; display:grid; justify-items:center; gap:6px}
+#flow li::before {
+  display:grid; place-items:center; width:28px; height:28px; border-radius:50%; z-index:1;
+  font-size:17px; font-weight:bold; content:"–"; color:var(--tone); background:var(--light); box-shadow:0 0 0 5px white;
+}
+#flow li[data-state="실패"]::before {content:"!"; color:white; background:var(--red)}
+#flow li[data-state="완료"]::before {content:"✓"; color:white; background:var(--green)}
+#flow li[data-state="진행 중"]::before {content:"●"; font-size:14px; border:2px solid; width:24px; height:24px}
+#flow li:not(:last-child)::after {content:""; position:absolute; left:50%; top:13px; width:100%; border-top:2px dashed var(--line)}
+#flow li[data-state="완료"]::after {border-color:#87ccbe; border-style:solid}
+#flow strong {margin-top:4px; font-size:15px; color:var(--ink)}
+#flow span {font-size:13px; font-weight:700}
+#latest {background:var(--light); padding:14px 28px; font-size:14px; line-height:1.5; font-weight:600}
+
+/* 2교시에는 예매 번호와 질문을 한 줄에 넣는다. */
+#ask {padding:24px 28px 14px}
+.fields {display:grid; grid-template-columns:120px 1fr auto; align-items:end; gap:12px; margin-top:18px}
+.fields label {display:grid; margin:0; font-size:13px; font-weight:bold; cursor:default}
+.fields input {width:100%; min-width:0; height:44px; padding:10px; border:1px solid #cad3e1; border-radius:8px; font:normal 15px "Malgun Gothic",sans-serif}
+.fields button {min-height:44px}
+#ask p {font-size:13px; color:var(--muted); line-height:1.65; margin:12px 0 0}
+#ask #notice {color:var(--red)}
+#latest, td:last-child {overflow-wrap:anywhere; white-space:pre-line}
+@media (max-width:760px) {
+  #ask {padding:18px}
+  .fields {grid-template-columns:1fr}
+}
+
+/* 아래는 여러 문의의 기록이다. 긴 문장만 줄을 바꿔 표시한다. */
+.tools {margin:28px 0 13px; flex-wrap:wrap}
+#total {font-size:14px; color:var(--muted); margin-left:4px; font-weight:500}
+.filters {font-size:13px; flex-wrap:wrap; gap:8px}
+select {padding:8px 10px; background:white; color:var(--ink); border:1px solid #cfd7e3; border-radius:7px}
+label {gap:5px; margin-left:4px; cursor:pointer}
+input {accent-color:var(--blue); width:16px; height:16px; margin:0}
+.sheet {overflow:auto}
+table {border-collapse:collapse; width:100%; text-align:left; font-size:14px}
+th, td {padding:14px 18px; white-space:nowrap}
+th {font-size:13px; color:var(--muted); background:#f9faff}
+td {border-top:1px solid #e9edf4}
+td:first-child {font-size:13px; color:var(--muted); width:155px}
+td:nth-child(2) {color:var(--blue); font-weight:600; width:80px}
+td:nth-child(3) {width:160px; font-weight:600}
+td[data-state] {width:106px; font-weight:700; font-size:13px}
+td[data-state]::before {content:""; display:inline-block; background:currentColor; width:7px; height:7px; border-radius:50%; margin-right:6px}
+td:last-child {white-space:normal; min-width:265px; line-height:1.5}
+tr:hover td {background:#f7f8fc}
+#empty, footer {color:var(--muted); text-align:center; font-size:13px; margin:22px 0 36px}
+
+/* 좁은 화면에서는 진행 순서와 기록을 세로로 읽는다. */
+@media (max-width:760px) {
+  .bar {min-height:58px}
+  .brand {font-size:16px; gap:6px}
+  .connection {flex-direction:column; gap:2px; font-size:12px; align-items:flex-end}
+  h1 {font-size:21px} h2 {font-size:17px}
+  .heading {margin-top:22px}
+  .question {padding:18px; flex-direction:column; align-items:stretch}
+  #flow {display:flex; flex-direction:column; gap:12px; padding:6px 20px 20px}
+  #flow li {grid-template-columns:32px 1fr auto; align-items:center; gap:12px}
+  #flow strong {margin:0; justify-self:start}
+  #flow li:not(:last-child)::after {top:26px; left:15px; width:0; height:14px; border:0; border-left:2px solid var(--line)}
+  #latest {padding:14px 18px}
+  .filters {gap:6px; font-size:12px}
+  select {padding:8px 5px}
+  table, tbody {display:block}
+  thead {position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden}
+  tr {display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); padding:14px}
+  tr td:nth-child(n) {padding:0; border:0; width:auto; font-size:13px; min-width:0}
+  tr td:first-child {order:1; color:var(--muted); font-size:12px}
+  tr td:last-child {width:100%}
+  td[data-state] {margin-left:auto}
+}
