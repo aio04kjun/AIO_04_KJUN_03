@@ -1,0 +1,3 @@
+# ChatOpenAI로 모델을 호출하고 .env에서 키를 읽는다.
+langchain-openai==1.8.10
+python-dotenv==1.2.4
